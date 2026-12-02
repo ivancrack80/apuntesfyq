@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad 3 - El Enlace Químico y Nomenclatura - 3º ESO</title>
+
+    <link rel="stylesheet" href="https://ivancrack80.github.io/apuntesfyq/css/gs-styles.css">
+    <script src="https://ivancrack80.github.io/apuntesfyq/js/gs-core.js"></script>
+</head>
+<body>
+
+<div class="gs-container">
+
+    <!-- BARRA DE ACCESIBILIDAD -->
+    <div class="accessibility-bar">
+        <div class="font-size-controls" title="Ajustar tamaño de texto">
+            <span style="font-size: 0.75rem; color: #64748b; margin-right: 4px; font-weight:600;"><i class="fa-solid fa-text-height"></i></span>
+            <button class="font-btn" onclick="setFontSize('small')">A-</button>
+            <button class="font-btn" onclick="setFontSize('normal')">A</button>
+            <button class="font-btn" onclick="setFontSize('large')">A+</button>
+            <button class="font-btn" onclick="setFontSize('xlarge')">A++</button>
+        </div>
+        <button class="dyslexia-btn" onclick="toggleDyslexiaMode()" id="dyslexiaToggleBtn">
+            <i class="fa-solid fa-universal-access"></i> Lectura Fácil
+        </button>
+    </div>
+
+    <!-- CABECERA -->
+    <header class="gs-header">
+        <div class="gs-header-meta">Física y Química · 3.º ESO · Unidad 3</div>
+        <h1 class="gs-title">El Enlace Químico y Nomenclatura</h1>
+        
+        <div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <div class="gs-subtitle" style="flex: 1; min-width: 250px;">Cómo se unen los átomos y el lenguaje para nombrar la materia</div>
+            <div style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-regular fa-clock" style="color: var(--gs-primary);"></i> 
+                <strong>Temporalización estimada:</strong> 6 sesiones.
+            </div>
+        </div>
+    </header>
+
+    <!-- GANCHO COTIDIANO: ISÓMEROS Y EL SECRETO DE LAS MOLÉCULAS -->
+    <div class="gs-box gs-comprender">
+        <div class="gs-comprender-title"><i class="fa-solid fa-flask-vial"></i> El secreto está en cómo se unen: El misterio de los isómeros</div>
+        <p>
+            Imagina que tienes un puñado de piezas de Lego (átomos de Carbono, Hidrógeno y Oxígeno). Si las unes de una forma, puedes construir una molécula que huele a <strong>plátano</strong> (y se usa para hacer caramelos). Pero si usas <em>exactamente las mismas piezas</em> y las unes de otra manera distinta, obtienes un líquido que huele a <strong>vinagre</strong> o a quitaesmalte. ¡Incluso hay sustancias que son un potente veneno o un medicamento dependiendo solo del orden en que se enlacen sus átomos!
+        </p>
+        <p style="margin-bottom: 0;">
+            A estas sustancias se les llama <strong>isómeros</strong>. Comparten la misma fórmula química, pero tienen propiedades completamente distintas porque sus átomos están conectados de forma diferente. En este tema descubriremos que el <strong>enlace químico</strong> es como el pegamento que une esos átomos, y que la forma en que se organizan (en moléculas o en cristales) es la responsable de que un material sea duro, blando, un gas o un sólido. Además, aprenderemos el lenguaje universal para nombrarlos.
+        </p>
+    </div>
+
+    <!-- RUTA DE LA UNIDAD -->
+    <h2 class="gs-section-title">Ruta de la Unidad: ¿Qué vamos a dominar?</h2>
+    <ul class="gs-index-list">
+        <li class="gs-index-item">
+            <span class="gs-index-num">1</span>
+            <div class="gs-index-content">
+                <span class="gs-index-name">¿Por qué se unen los átomos?</span>
+                <span class="gs-index-desc">Entenderemos qué buscan los átomos al unirse (la regla del octeto). Aprenderemos a esquematizar los electrones de la última capa usando los diagramas de Lewis y distinguiremos entre moléculas, cristales, sustancias simples y compuestos.</span>
+            </div>
+        </li>
+        <li class="gs-index-item">
+            <span class="gs-index-num">2</span>
+            <div class="gs-index-content">
+                <span class="gs-index-name">Los tres tipos de enlace y las fórmulas</span>
+                <span class="gs-index-desc">Descubriremos cómo se unen los metales con los no metales (enlace iónico), los no metales entre sí (enlace covalente) y los metales entre ellos (enlace metálico). Estudiaremos cómo esto explica sus propiedades (dureza, puntos de fusión, conductividad...) y qué información nos dan las fórmulas químicas y las masas moleculares.</span>
+            </div>
+        </li>
+        <li class="gs-index-item">
+            <span class="gs-index-num">3</span>
+            <div class="gs-index-content">
+                <span class="gs-index-name">Formulación y Nomenclatura de Binarios</span>
+                <span class="gs-index-desc">Aprenderemos el lenguaje de la química. Estudiaremos la formulación y nomenclatura de los compuestos binarios más importantes (óxidos, hidruros, sales binarias) siguiendo las normas oficiales, para poder leer y escribir las sustancias que nos rodean.</span>
+            </div>
+        </li>
+    </ul>
+
+    <!-- DEBATE INICIAL / ACERTIJO -->
+    <div class="gs-box gs-lectura">
+        <div class="gs-lectura-title"><i class="fa-solid fa-comments"></i> Un pequeño acertijo químico</div>
+        <p>
+            El <strong>etanol</strong> (el alcohol que hay en las bebidas) y el <strong>éter dimetílico</strong> (un gas que se usó como anestésico) tienen exactamente la misma fórmula molecular: <strong>C₂H₆O</strong> (2 carbonos, 6 hidrógenos y 1 oxígeno). 
+        </p>
+        <p style="margin-bottom: 0;">
+            Sin embargo, a temperatura ambiente, uno es un líquido que se bebe y el otro es un gas que te duerme. <br>
+            <strong>Pregunta para debatir:</strong> Si están hechos de los mismos "ingredientes", ¿por qué crees que uno es líquido y el otro es gas? ¿Qué crees que puede estar pasando "dentro" de esas moléculas para que se comporten de forma tan distinta?
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>
