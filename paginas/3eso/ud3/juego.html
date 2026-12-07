@@ -65,10 +65,11 @@
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 text-white px-3 py-2 rounded-xl border-2 border-slate-700 shadow-lg pointer-events-auto">
       <!-- Jugador, Mundo, Vidas y Estado Potenciador -->
       <div class="flex items-center gap-2.5 sm:gap-3">
-        <div class="flex flex-col">
-          <span id="hudWorldName" class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wide">MUNDO 1: REINO IÓNICO</span>
-          <span id="hudPlayerInfo" class="text-[11px] text-slate-300">J.G.M. • 3º ESO</span>
-        </div>
+        <button id="btnFire" class="hidden retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-600/95 border-2 border-amber-300 text-white text-xl font-extrabold flex items-center justify-center active:bg-orange-500" aria-label="Disparar llama espectral">🔥</button>
+        <button id="btnSprint" class="retro-btn px-4 h-14 sm:h-16 rounded-2xl bg-amber-500/90 border-2 border-amber-200 text-slate-950 text-xs sm:text-sm font-black flex items-center justify-center active:bg-amber-400" aria-label="Correr">CORRER ⚡</button>
+        <button id="btnJump" class="retro-btn px-6 h-14 sm:h-16 rounded-2xl bg-emerald-600/90 border-2 border-emerald-300 text-white text-base sm:text-lg font-extrabold flex items-center justify-center active:bg-emerald-500" aria-label="Saltar">SALTAR ▲</button>
+      </div>
+  </div>
         <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600" title="Vidas restantes">
           <span id="hudLives" class="text-sm sm:text-base tracking-widest">❤️❤️❤️</span>
         </div>
@@ -202,9 +203,9 @@
       <!-- Breve leyenda de mecánicas y potenciadores -->
       <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 mb-4 text-xs text-slate-700 space-y-1.5">
         <p class="font-bold text-slate-900">¿Cómo se juega y qué potenciadores hay?</p>
-        <p>1. Golpea los bloques <span class="font-mono font-bold bg-amber-300 px-1.5 rounded border border-slate-700">[?]</span> desde abajo para liberar átomos, iones o electrones y atrápalo antes de que caiga por un precipicio.</p>
-        <p>2. <strong>Bloques especiales (borde brillante):</strong> <span class="font-bold text-emerald-700">🍄 Isótopo He</span> te agranda, aumenta un 12% tu salto, te permite <strong>romper ladrillos</strong> y te protege 1 golpe. <span class="font-bold text-orange-700">🔥 Fotón Na*</span> activa el disparo de fuego (<kbd class="bg-white px-1 border rounded">F</kbd> / <kbd class="bg-white px-1 border rounded">Shift</kbd>).</p>
-        <p>3. Recoge los componentes de tu sustancia objetivo y llévalos hasta <strong>CASA (Laboratorio)</strong>. Reunir 3 de Carbono (C) da <span class="font-bold text-indigo-700">1 VIDA EXTRA</span>.</p>
+        <p>1. Golpea los bloques <span class="font-mono font-bold bg-amber-300 px-1.5 rounded border border-slate-700">[?]</span> desde abajo para liberar átomos, iones o electrones (se restauran tras 18 s). Si caes tras pasar el 50% del mundo, conservas tus piezas.</p>
+        <p>2. <strong>Escalera de potencia:</strong> <span class="font-bold text-emerald-700">🍄 Isótopo He</span> pasa de Pequeño a Grande (salto +12%, rompe ladrillos). <span class="font-bold text-orange-700">🔥 Fotón Na*</span> sube de Grande a Fuego (<kbd class="bg-white px-1 border rounded">AltGr</kbd> o <kbd class="bg-white px-1 border rounded">X</kbd> para disparar). Al recibir daño baja un nivel: Fuego → Grande → Pequeño. Mantén <kbd class="bg-white px-1 border rounded">Z</kbd> o <kbd class="bg-white px-1 border rounded">Ctrl</kbd> para correr y saltar más lejos.</p>
+        <p>3. En <strong>CASA</strong> debes aprobar el test de propiedades (mínimo 6/8 aciertos): si no lo apruebas, tiene <strong>efecto aniquilador</strong> y vuelves al inicio del mundo. 3 Carbonos (C) = <span class="font-bold text-indigo-700">1 VIDA EXTRA</span>.</p>
       </div>
 
       <p id="startError" class="hidden text-xs font-bold text-red-600 text-center mb-3">Por favor, escribe tus iniciales y tu curso antes de empezar.</p>
@@ -281,8 +282,31 @@
 
       <!-- Botón de acceso rápido a Tabla Periódica dentro del laboratorio -->
       <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-xs text-slate-500">
-        <span>Cada acierto a la primera suma +200 puntos.</span>
+        <span>Mínimo 6/8 aciertos para aprobar el test (efecto aniquilador si suspende). +200 pts a la 1ª.</span>
         <button id="btnQuizPeriodic" class="text-indigo-700 font-bold underline hover:text-indigo-900">Ver Tabla Periódica</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PANTALLA 3B: SIN VIDAS / OPCIÓN CONTINUAR EN EL MUNDO ACTUAL          -->
+  <!-- ===================================================================== -->
+  <div id="continueModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/85 backdrop-blur-sm p-3">
+    <div class="bg-white w-full max-w-lg rounded-2xl border-4 border-amber-500 shadow-2xl p-5 sm:p-6 text-center">
+      <span class="inline-block bg-red-100 text-red-800 font-extrabold text-xs px-3 py-1 rounded-full border border-red-300 mb-2">
+        SIN VIDAS RESTANTES
+      </span>
+      <h2 class="font-retro text-base sm:text-lg text-slate-900 mb-2">¿CONTINUAR LA MISIÓN?</h2>
+      <p id="continueSummaryText" class="text-xs sm:text-sm text-slate-700 mb-4">
+        Conservas tus mundos completados y tu puntuación actual. Puedes continuar en este mundo con 3 vidas nuevas para completar todo el juego.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btnContinueWorld" type="button" class="retro-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl border-2 border-slate-900">
+          ▶ Continuar en este mundo
+        </button>
+        <button id="btnRestartFromZero" type="button" class="retro-btn bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl border-2 border-slate-900">
+          ↺ Reiniciar desde cero
+        </button>
       </div>
     </div>
   </div>
@@ -351,9 +375,13 @@
     const SPEED_CONFIG = {
       defaultPreset: "tranquila", // "tranquila" | "estandar" | "rapida"
       playerMoveSpeedPxPerSec: 245,
+      playerSprintSpeedPxPerSec: 345,   // Velocidad al mantener sprint (Z / Ctrl / botón CORRER)
       playerJumpVelocityPxPerSec: -710, // Salto potente y fluido para subir a plataformas/bloques
-      superJumpMultiplier: 1.12,        // +12% altura/impulso cuando tiene potenciador activo
+      superJumpMultiplier: 1.12,        // +12% altura/impulso cuando está en Grande o Fuego
+      sprintJumpMultiplier: 1.08,       // Ligero impulso extra al saltar corriendo
       gravityPxPerSec2: 1680,
+      questionBlockRestoreSec: 18,      // Segundos tras los que un bloque [?] golpeado se restaura
+      quizMinCorrectToPass: 6,          // Mínimo de aciertos sobre 8 para aprobar el test de Casa
       itemSlideSpeedPxPerSec: {
         tranquila: 72,
         estandar: 110,
@@ -1482,13 +1510,15 @@
      * ============================================================================
      */
     const state = {
-      screen: "start", // start | playing | paused | quiz | end
+      screen: "start", // start | playing | paused | quiz | continue | end
       initials: "",
       course: "",
       mode: "Estándar", // "Estándar" | "Adaptado TEA/ACS"
       speedPreset: SPEED_CONFIG.defaultPreset,
       score: 0,
       lives: 3,
+      usedContinue: false,
+      continueCount: 0,
       carbonCount: 0,
       currentWorldIndex: 0,
       worldsCompleted: [false, false, false],
@@ -1506,7 +1536,7 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const keys = { left: false, right: false, jump: false };
+    const keys = { left: false, right: false, jump: false, sprint: false };
     let lastFrameTime = performance.now();
 
     /**
@@ -1541,15 +1571,15 @@
     };
 
     function setPlayerPower(newPower) {
-      const wasNormal = player.powerState === "normal";
+      const wasSmall = player.powerState === "normal";
       player.powerState = newPower;
 
       if (newPower === "normal") {
         player.w = 34;
         player.h = 44;
       } else {
-        if (wasNormal) {
-          player.y -= 12; // Elevar al crecer para no quedar incrustado en el suelo
+        if (wasSmall) {
+          player.y -= 12; // Elevar al pasar de Pequeño a Grande para no quedar incrustado
         }
         player.w = 40;
         player.h = 56;
@@ -2467,297 +2497,345 @@
         const step = Math.floor(Date.now() / 150) % 2 === 0 ? 2 : -2;
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(en.x + 4 + step, en.y + 26, 10, 8);
-        ctx.fillRect(en.x + en.w - 14 - step, en.y + 26, 10, 8);
+    function buildWorldLevel(worldIdx, options = {}) {
+      const { preserveInventory = false, keepPower = true } = options;
+      const world = WORLDS_CONFIG[worldIdx];
+      const groundY = getGroundY();
 
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(en.x + 9, en.y + 11, 5, 7);
-        ctx.fillRect(en.x + 20, en.y + 11, 5, 7);
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(en.x + 11, en.y + 13, 2, 4);
-        ctx.fillRect(en.x + 21, en.y + 13, 2, 4);
-      });
+      // Conservar sustancia e inventario si venimos de checkpoint (>50% del mundo) o fallo de test con misma misión
+      const shouldKeepMission = preserveInventory && state.currentSubstance && state.currentSubstance._worldId === world.id;
+      const chosenSub = shouldKeepMission
+        ? state.currentSubstance
+        : {
+            ...world.substances[Math.floor(Math.random() * world.substances.length)],
+            _worldId: world.id
+          };
 
-      // 7. Jugador (Científico Retro con escala dinámica según potenciador)
-      if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 14) % 2 === 0) {
-        ctx.save();
-        const scaleX = player.w / 34;
-        const scaleY = player.h / 44;
-        ctx.translate(player.x, player.y);
-        ctx.scale(scaleX, scaleY);
-
-        // Gorra (roja en Normal/Super, naranja llama en Fire)
-        ctx.fillStyle = player.powerState === "fire" ? "#f97316" : "#dc2626";
-        ctx.fillRect(4, 0, 26, 10);
-        ctx.fillRect(player.facing === 1 ? 8 : 2, 6, 28, 4);
-
-        // Cara
-        ctx.fillStyle = "#fed7aa";
-        ctx.fillRect(6, 10, 22, 12);
-
-        // Ojo
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(player.facing === 1 ? 20 : 10, 12, 3, 4);
-
-        // Bata y peto
-        ctx.fillStyle = player.powerState === "fire" ? "#fef08a" : "#ffffff";
-        ctx.fillRect(4, 22, 26, 14);
-        ctx.fillStyle = player.powerState === "super" ? "#059669" : (player.powerState === "fire" ? "#dc2626" : "#2563eb");
-        ctx.fillRect(8, 24, 18, 12);
-
-        // Botas
-        ctx.fillStyle = "#451a03";
-        const walkAnim = Math.abs(player.vx) > 10 ? Math.sin(Date.now() / 70) * 3 : 0;
-        ctx.fillRect(5, 36 + walkAnim, 10, 8);
-        ctx.fillRect(19, 36 - walkAnim, 10, 8);
-        ctx.restore();
+      state.currentSubstance = chosenSub;
+      if (!shouldKeepMission) {
+        state.inventory = {};
+        Object.keys(chosenSub.requirements).forEach(k => {
+          state.inventory[k] = 0;
+        });
       }
 
-      // 8. Textos flotantes
-      state.floatingTexts.forEach(ft => {
-        ctx.fillStyle = ft.color;
-        ctx.font = "bold 13px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x + 16, ft.y);
+      if (!keepPower) {
+        setPlayerPower("normal");
+      } else {
+        setPlayerPower(player.powerState);
+      }
+
+      player.x = 80;
+      player.y = groundY - player.h - 10;
+      player.vx = 0;
+      player.vy = 0;
+      player.grounded = false;
+      player.invulnTimer = 0;
+      player.fireCooldown = 0;
+      state.cameraX = 0;
+      state.lastSafePos = { x: 80, y: groundY - player.h - 10 };
+      state.brickParticles = [];
+      state.fireballs = [];
+<!-- ... existing ... -->
+      const questionBlocks = blockCoords.map((coord, idx) => {
+        let itemData = world.blockPool[idx % world.blockPool.length];
+        if (coord.specialPower === "super") {
+          itemData = { label: "He*", base: "He", type: "power_super" };
+        } else if (coord.specialPower === "fire") {
+          itemData = { label: "Na*", base: "Na", type: "power_fire" };
+        }
+        return {
+          id: idx,
+          x: coord.x,
+          y: coord.y,
+          w: 38,
+          h: 38,
+          used: false,
+          restoreTimerSec: 0,
+          bumpOffset: 0,
+          isSpecial: Boolean(coord.specialPower),
+          itemData
+        };
       });
+<!-- ... existing ... -->
+    function handlePlayerCollectItem(item) {
+      // 1. Escalera de potencia: Pequeño ("normal") -> Grande ("super") -> Fuego ("fire")
+      if (item.type === "power_super") {
+        SoundFX.powerUp();
+        if (player.powerState === "normal") {
+          setPlayerPower("super");
+          state.score += 250;
+          addFloatingText(player.x, player.y - 16, "🍄 ¡GRANDE (He*)!", "#4ade80");
+          showToast("🍄 ¡Isótopo He*! Pasas a GRANDE: salto +12%, rompes ladrillos y absorbes 1 golpe.", 3200);
+        } else {
+          // Ya está en Grande o Fuego: mantiene su estado actual y suma puntos extra
+          state.score += 150;
+          addFloatingText(player.x, player.y - 16, "🍄 +150 PTS", "#4ade80");
+          showToast("🍄 Ya tienes potencia extra: ¡+150 puntos!", 2000);
+        }
+        updateHUD();
+        return;
+      }
 
-      ctx.restore();
-    }
+      if (item.type === "power_fire") {
+        SoundFX.powerUp();
+        if (player.powerState === "normal") {
+          // Si está en Pequeño, NO pasa directo a Fuego: pasa a Grande primero
+          setPlayerPower("super");
+          state.score += 250;
+          addFloatingText(player.x, player.y - 16, "🍄 ¡PASAS A GRANDE!", "#4ade80");
+          showToast("🍄 Estabas en Pequeño: con Fotón Na* pasas primero a GRANDE. ¡Coge otro para FUEGO!", 3400);
+        } else if (player.powerState === "super") {
+          // Ya está en Grande -> sube a Fuego
+          setPlayerPower("fire");
+          state.score += 300;
+          addFloatingText(player.x, player.y - 16, "🔥 ¡MODO FUEGO (Na*)!", "#fb923c");
+          showToast("🔥 ¡Modo FUEGO activado! Pulsa AltGr o X (o botón 🔥) para lanzar bolas de fuego.", 3400);
+        } else {
+          // Ya está en Fuego -> puntos extra
+          state.score += 150;
+          addFloatingText(player.x, player.y - 16, "🔥 +150 PTS", "#fb923c");
+        }
+        updateHUD();
+        return;
+      }
+<!-- ... existing ... -->
+      const mult = SPEED_CONFIG.presetMultipliers[state.speedPreset] || 1;
+      const activeMoveSpeed = keys.sprint
+        ? SPEED_CONFIG.playerSprintSpeedPxPerSec
+        : SPEED_CONFIG.playerMoveSpeedPxPerSec;
+      const moveSpeed = activeMoveSpeed * mult;
+      const gravity = SPEED_CONFIG.gravityPxPerSec2 * mult;
+      const itemSlideSpeed = getItemSlideSpeed();
+      const enemySpeed = getEnemySpeed();
 
-    function gameLoop(now = performance.now()) {
-      const rawDt = (now - lastFrameTime) / 1000;
-      lastFrameTime = now;
-      const dt = Math.min(rawDt, 0.05);
+      // 1. Movimiento horizontal del jugador (andar vs. sprint con Z / Ctrl / botón CORRER)
+      if (keys.left) {
+        player.vx = -moveSpeed;
+        player.facing = -1;
+      } else if (keys.right) {
+        player.vx = moveSpeed;
+        player.facing = 1;
+      } else {
+        player.vx *= Math.pow(0.02, dt);
+        if (Math.abs(player.vx) < 8) player.vx = 0;
+      }
 
-      updateGame(dt);
-      drawGame();
-      requestAnimationFrame(gameLoop);
+      // Salto potente (con +12% en Grande/Fuego y ligero impulso extra al correr)
+      if (keys.jump && player.grounded) {
+        const powerJump = player.powerState !== "normal" ? SPEED_CONFIG.superJumpMultiplier : 1.0;
+        const sprintJump = keys.sprint ? SPEED_CONFIG.sprintJumpMultiplier : 1.0;
+        player.vy = SPEED_CONFIG.playerJumpVelocityPxPerSec * powerJump * sprintJump;
+        player.grounded = false;
+        SoundFX.jump();
+      }
+<!-- ... existing ... -->
+      // 4. Colisión con bloques [?] y restauración automática tras X segundos
+      levelData.questionBlocks.forEach(block => {
+        if (block.bumpOffset > 0) block.bumpOffset = Math.max(0, block.bumpOffset - 1.5);
+
+        // Restauración automática tras SPEED_CONFIG.questionBlockRestoreSec segundos
+        if (block.used && block.restoreTimerSec > 0) {
+          block.restoreTimerSec -= dt;
+          if (block.restoreTimerSec <= 0) {
+            block.used = false;
+            block.restoreTimerSec = 0;
+            addFloatingText(block.x + 18, block.y - 8, "[?] LISTO", "#fde047");
+          }
+        }
+
+        if (rectsOverlap(player, block)) {
+          if (player.vy > 0) {
+            player.y = block.y - player.h;
+            player.vy = 0;
+            player.grounded = true;
+          } else if (player.vy < 0) {
+            player.y = block.y + block.h;
+            player.vy = 80;
+            if (!block.used) {
+              block.used = true;
+              block.restoreTimerSec = SPEED_CONFIG.questionBlockRestoreSec;
+              block.bumpOffset = 10;
+              SoundFX.bumpBlock();
+
+              const dir = player.x + player.w / 2 < block.x + block.w / 2 ? 1 : -1;
+              levelData.spawnedItems.push({
+                blockId: block.id,
+                x: block.x + 3,
+                y: block.y - 34,
+                w: 32,
+                h: 32,
+                vx: dir * itemSlideSpeed,
+                vy: -210,
+                label: block.itemData.label,
+                base: block.itemData.base,
+                type: block.itemData.type
+              });
+            }
+          }
+        }
+      });
+<!-- ... existing ... -->
+        if (it.y > canvas.height + 40) {
+          const originBlock = levelData.questionBlocks.find(b => b.id === it.blockId);
+          if (originBlock) {
+            originBlock.used = false;
+            originBlock.restoreTimerSec = 0;
+          }
+          levelData.spawnedItems.splice(i, 1);
+        }
+      }
+<!-- ... existing ... -->
+    /**
+     * Escalera inversa al recibir daño: Fuego -> Grande -> Pequeño -> pierde vida.
+     * Si superó >50% del mundo (player.x > LEVEL_WIDTH * 0.5), conserva los átomos/iones/electrones.
+     */
+    function handlePlayerEnemyHit() {
+      if (player.powerState === "fire") {
+        SoundFX.hurt();
+        setPlayerPower("super");
+        player.invulnTimer = 1.6;
+        player.vy = -300;
+        showToast("🔥→🍄 ¡Has bajado de FUEGO a GRANDE! Te queda un nivel de protección.", 2600);
+        return;
+      }
+
+      if (player.powerState === "super") {
+        SoundFX.hurt();
+        setPlayerPower("normal");
+        player.invulnTimer = 1.6;
+        player.vy = -300;
+        showToast("🍄→⚛️ ¡Has bajado de GRANDE a PEQUEÑO! Ten cuidado, el siguiente golpe cuesta una vida.", 2700);
+        return;
+      }
+
+      loseLifeOrHandleOutOfLives("¡Un enemigo te ha tocado estando en Pequeño!");
     }
 
     /**
-     * ============================================================================
-     * 8. CUESTIONARIO EN "CASA" CON PISTAS SUCESIVAS (DUA)
-     * ============================================================================
+     * Caída por precipicio: en TEA/ACS reaparece suavemente sin daño.
      */
+    function handlePlayerPitFall() {
+      if (state.mode === "Adaptado TEA/ACS") {
+        player.x = state.lastSafePos.x;
+        player.y = state.lastSafePos.y - 10;
+        player.vx = 0;
+        player.vy = 0;
+        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
+        return;
+      }
+
+      loseLifeOrHandleOutOfLives("¡Has caído por un precipicio!");
+    }
+
+    /**
+     * Gestiona pérdida de vida con checkpoint (>50% del nivel) y pantalla "Continuar" al llegar a 0 vidas.
+     */
+    function loseLifeOrHandleOutOfLives(reasonMsg, options = {}) {
+      const { forceResetMission = false } = options;
+      const passedHalfway = !forceResetMission && player.x > LEVEL_WIDTH * 0.5;
+
+      SoundFX.hurt();
+      setPlayerPower("normal");
+      state.lives--;
+      updateHUD();
+
+      if (state.lives <= 0) {
+        openContinueModal(reasonMsg);
+        return;
+      }
+
+      if (passedHalfway) {
+        showToast(`${reasonMsg} ¡Checkpoint (>50%)! Conservas tus piezas recogidas y sigues en el mundo.`, 3200);
+        buildWorldLevel(state.currentWorldIndex, { preserveInventory: true, keepPower: false });
+      } else {
+        showToast(`${reasonMsg} Pierdes 1 vida. Reinicias el mundo...`, 2800);
+        buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: false });
+      }
+    }
+
+    function openContinueModal(reasonMsg) {
+      state.screen = "continue";
+      keys.left = false;
+      keys.right = false;
+      keys.jump = false;
+      keys.sprint = false;
+
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("touchControls").classList.add("hidden");
+      document.getElementById("continueSummaryText").textContent =
+        `${reasonMsg} Llevas ${state.score} puntos y ${state.worldsCompleted.filter(Boolean).length}/3 mundos completados. Puedes continuar en este mundo con 3 vidas nuevas para terminar todo el juego.`;
+      document.getElementById("continueModal").classList.remove("hidden");
+    }
+<!-- ... existing ... -->
     let quizSteps = [];
     let currentQuizIndex = 0;
     let currentWrongCount = 0;
+    let quizCorrectCount = 0;
 
     function openHouseQuiz() {
       state.screen = "quiz";
       keys.left = false;
       keys.right = false;
       keys.jump = false;
+      keys.sprint = false;
       SoundFX.victory();
-
-      const sub = state.currentSubstance;
-      const q = sub.quiz;
-
-      quizSteps = [
-        {
-          question: `1. ¿Qué tipo de elementos químicos forman "${sub.name}"?`,
-          correct: q.elementsType,
-          options: [
-            "Metal + No metal",
-            "No metal + No metal",
-            "Solo Metal (cationes + mar de electrones)",
-            "Gas noble"
-          ],
-          hints: q.elementsHints
-        },
-        {
-          question: `2. Según su composición atómica, "${sub.name}" es:`,
-          correct: q.matterClass,
-          options: [
-            "Sustancia simple",
-            "Compuesto químico"
-          ],
-          hints: q.matterHints
-        },
-        {
-          question: `3. ¿Qué tipo de enlace químico mantiene unidos sus átomos o iones?`,
-          correct: q.bondType,
-          options: [
-            "Enlace iónico",
-            "Enlace covalente",
-            "Enlace metálico",
-            "Sin enlace (átomos aislados)"
-          ],
-          hints: q.bondHints
-        },
-        {
-          question: `4. ¿Qué estructura microscópica forma "${sub.name}"?`,
-          correct: q.structure,
-          options: [
-            "Cristales iónicos",
-            "Moléculas",
-            "Cristales covalentes",
-            "Cristales metálicos",
-            "Átomos aislados"
-          ],
-          hints: q.structureHints
-        },
-        {
-          question: `5. ¿Cómo es su temperatura de fusión?`,
-          correct: q.meltingPoint,
-          options: [
-            "Muy altas",
-            "Altas",
-            "Bajas",
-            "Muy bajas"
-          ],
-          hints: q.meltingHints
-        },
-        {
-          question: `6. ¿Cómo es su solubilidad en agua según lo estudiado en 3º ESO?`,
-          correct: q.solubility,
-          options: [
-            "Solubles en agua",
-            "Insolubles en agua",
-            "No se estudia en este curso"
-          ],
-          hints: q.solubilityHints
-        },
-        {
-          question: `7. ¿Cómo se comporta frente a la corriente eléctrica y el calor?`,
-          correct: q.conductivity,
-          options: [
-            "Conducen solo fundidos o disueltos",
-            "No conducen (aislantes)",
-            "Excelentes conductores eléctricos y térmicos en sólido"
-          ],
-          hints: q.conductivityHints
-        },
-        {
-          question: `8. ¿Cómo es su dureza o estado mecánico?`,
-          correct: q.hardness,
-          options: [
-            "Duros y frágiles",
-            "Muy duros",
-            "Duros pero maleables y dúctiles",
-            "Blandos o gases a temperatura ambiente"
-          ],
-          hints: q.hardnessHints
-        }
-      ];
-
-      currentQuizIndex = 0;
-      document.getElementById("quizSubstanceTitle").textContent = `${sub.name} (${sub.formula})`;
-      document.getElementById("quizModal").classList.remove("hidden");
-      renderCurrentQuizQuestion();
-    }
-
-    function renderCurrentQuizQuestion() {
-      currentWrongCount = 0;
-      const step = quizSteps[currentQuizIndex];
-
-      document.getElementById("quizProgressBadge").textContent = `Pregunta ${currentQuizIndex + 1} / ${quizSteps.length}`;
-      document.getElementById("quizQuestionText").textContent = step.question;
-      document.getElementById("quizHintBox").classList.add("hidden");
-
-      const optionsContainer = document.getElementById("quizOptions");
-      optionsContainer.innerHTML = "";
-
-      step.options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "retro-btn w-full text-left px-4 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-500 font-bold text-xs sm:text-sm text-slate-900 transition";
-        btn.textContent = opt;
-        btn.onclick = () => checkQuizAnswer(opt, btn);
-        optionsContainer.appendChild(btn);
-      });
-    }
-
-    function checkQuizAnswer(selectedOption, buttonEl) {
-      const step = quizSteps[currentQuizIndex];
-
+      quizCorrectCount = 0;
+<!-- ... existing ... -->
       if (selectedOption === step.correct) {
         SoundFX.quizRight();
+        quizCorrectCount++;
         buttonEl.classList.remove("bg-slate-50", "border-slate-300");
         buttonEl.classList.add("bg-emerald-600", "border-emerald-900", "text-white");
-
-        if (currentWrongCount === 0) {
-          state.quizCorrectFirstTry++;
-          state.score += 200;
-        } else {
-          state.score += 50;
-        }
-        updateHUD();
-
-        const allBtns = document.querySelectorAll("#quizOptions button");
-        allBtns.forEach(b => (b.disabled = true));
-
-        setTimeout(() => {
-          currentQuizIndex++;
-          if (currentQuizIndex < quizSteps.length) {
-            renderCurrentQuizQuestion();
-          } else {
-            completeCurrentWorld();
-          }
-        }, 650);
-      } else {
-        SoundFX.quizWrong();
-        state.quizWrongAttempts++;
-        buttonEl.disabled = true;
-        buttonEl.classList.add("opacity-45", "bg-red-100", "border-red-400");
-
-        const hintBox = document.getElementById("quizHintBox");
-        const hintLevel = document.getElementById("quizHintLevel");
-        const hintText = document.getElementById("quizHintText");
-
-        const hintIdx = Math.min(currentWrongCount, step.hints.length - 1);
-        hintLevel.textContent = `💡 Pista ${hintIdx + 1} de ${step.hints.length}:`;
-        hintText.textContent = step.hints[hintIdx];
-        hintBox.classList.remove("hidden");
-
-        currentWrongCount++;
-      }
-    }
-
+<!-- ... existing ... -->
     function completeCurrentWorld() {
       document.getElementById("quizModal").classList.add("hidden");
+
+      // Efecto aniquilador: si no alcanza el umbral mínimo (6/8), suspende el test y vuelve al inicio del mundo
+      const passedQuiz = quizCorrectCount >= SPEED_CONFIG.quizMinCorrectToPass;
+      if (!passedQuiz) {
+        if (state.mode === "Adaptado TEA/ACS") {
+          state.screen = "playing";
+          showToast(`🧩 Has acertado ${quizCorrectCount}/${quizSteps.length}. Repasamos el mundo con calma para volver a intentarlo.`, 3400);
+          buildWorldLevel(state.currentWorldIndex, { preserveInventory: true, keepPower: true });
+          document.getElementById("hud").classList.remove("hidden");
+          document.getElementById("touchControls").classList.remove("hidden");
+          return;
+        }
+
+        state.screen = "playing";
+        document.getElementById("hud").classList.remove("hidden");
+        document.getElementById("touchControls").classList.remove("hidden");
+        loseLifeOrHandleOutOfLives(
+          `💥 ¡Efecto aniquilador! Solo acertaste ${quizCorrectCount}/${quizSteps.length} (mínimo ${SPEED_CONFIG.quizMinCorrectToPass}/8).`,
+          { forceResetMission: true }
+        );
+        return;
+      }
+
       state.worldsCompleted[state.currentWorldIndex] = true;
       state.score += 500;
 
       if (state.currentWorldIndex < WORLDS_CONFIG.length - 1) {
         state.currentWorldIndex++;
         state.screen = "playing";
-        showToast(`🌟 ¡Mundo superado! Avanzando al ${WORLDS_CONFIG[state.currentWorldIndex].name}`, 3200);
-        buildWorldLevel(state.currentWorldIndex);
+        showToast(`🌟 ¡Mundo superado (${quizCorrectCount}/${quizSteps.length})! Avanzando al ${WORLDS_CONFIG[state.currentWorldIndex].name}`, 3200);
+        buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: true });
       } else {
         finishGame(true);
       }
     }
-
-    /**
-     * ============================================================================
-     * 9. FINALIZACIÓN DEL JUEGO Y ENVÍO DE RESULTADOS A GOOGLE SHEETS
-     * ============================================================================
-     */
-    function finishGame(allCompleted) {
-      state.screen = "end";
-      document.getElementById("hud").classList.add("hidden");
-      document.getElementById("touchControls").classList.add("hidden");
-      document.getElementById("endScreen").classList.remove("hidden");
-
-      if (allCompleted) {
-        SoundFX.victory();
-        document.getElementById("endBadge").textContent = "🏆 ¡LOS 3 MUNDOS SUPERADOS!";
-        document.getElementById("endBadge").className = "inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full border border-emerald-400 mb-2";
-        document.getElementById("endTitle").textContent = "DIPLOMA DE MAESTRO DEL ENLACE";
-      } else {
-        document.getElementById("endBadge").textContent = "FIN DE LA PARTIDA";
-        document.getElementById("endBadge").className = "inline-block bg-amber-100 text-amber-900 font-extrabold text-xs px-3 py-1 rounded-full border border-amber-400 mb-2";
-        document.getElementById("endTitle").textContent = "RESUMEN DE EVALUACIÓN";
-      }
-
+<!-- ... existing ... -->
       document.getElementById("endStudent").textContent = `${state.initials} • ${state.course}`;
-      document.getElementById("endMode").textContent = state.mode;
+      document.getElementById("endMode").textContent =
+        `${state.mode}${state.usedContinue ? ` (Continuó x${state.continueCount})` : ""}`;
       document.getElementById("endWorlds").textContent =
         `M1: ${state.worldsCompleted[0] ? "✅" : "❌"} | M2: ${state.worldsCompleted[1] ? "✅" : "❌"} | M3: ${state.worldsCompleted[2] ? "✅" : "❌"}`;
       document.getElementById("endQuizStats").textContent =
-        `${state.quizCorrectFirstTry} aciertos a la primera / ${state.quizWrongAttempts} fallos`;
+        `${state.quizCorrectFirstTry} aciertos a la 1ª / ${state.quizWrongAttempts} fallos`;
       document.getElementById("endScore").textContent = `${state.score} PTS`;
 
-      const code = `${state.initials.replace(/[^A-Z0-9]/gi, "")}-${state.worldsCompleted.filter(Boolean).length}W-${state.score}`;
+      const code = `${state.initials.replace(/[^A-Z0-9]/gi, "")}-${state.worldsCompleted.filter(Boolean).length}W-${state.score}${state.usedContinue ? "-C" : ""}`;
       document.getElementById("verificationCode").textContent = code;
 
       const payload = {
@@ -2765,6 +2843,8 @@
         iniciales: state.initials,
         curso: state.course,
         modo: state.mode,
+        usoContinuar: state.usedContinue,
+        vecesContinuar: state.continueCount,
         puntuacionTotal: state.score,
         mundo1Superado: state.worldsCompleted[0],
         mundo2Superado: state.worldsCompleted[1],
@@ -2772,61 +2852,11 @@
         aciertosCuestionarios: state.quizCorrectFirstTry,
         fallosCuestionarios: state.quizWrongAttempts
       };
-
-      const statusText = document.getElementById("sheetsStatusText");
-      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
-        fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        })
-          .then(() => {
-            statusText.textContent = "✅ Resultados enviados correctamente a la hoja de evaluación del docente.";
-          })
-          .catch(() => {
-            statusText.textContent = "⚠️ No se pudo conectar con Google Sheets. Muestra el código de verificación a tu profesor/a.";
-          });
-      } else {
-        statusText.textContent = "ℹ️ Modo local (sin URL de Google Sheets configurada). Guarda o enseña tu código de verificación.";
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 10. EVENTOS DE INTERFAZ, TECLADO Y CONTROLES TÁCTILES
-     * ============================================================================
-     */
-    document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
-      radio.addEventListener("change", e => {
-        const isTEA = e.target.value === "Adaptado TEA/ACS";
-        document.getElementById("cardModeStandard").className = isTEA
-          ? "cursor-pointer border-2 border-slate-300 bg-slate-50 rounded-xl p-3 flex items-start gap-2.5 transition"
-          : "cursor-pointer border-2 border-indigo-600 bg-indigo-50 rounded-xl p-3 flex items-start gap-2.5 transition";
-        document.getElementById("cardModeTEA").className = isTEA
-          ? "cursor-pointer border-2 border-amber-500 bg-amber-50 rounded-xl p-3 flex items-start gap-2.5 transition"
-          : "cursor-pointer border-2 border-slate-300 bg-slate-50 rounded-xl p-3 flex items-start gap-2.5 transition";
-      });
-    });
-
-    document.getElementById("btnStartGame").addEventListener("click", () => {
-      const initials = document.getElementById("inputInitials").value.trim().toUpperCase();
-      const course = document.getElementById("inputCourse").value.trim();
-      const err = document.getElementById("startError");
-
-      if (!initials || !course) {
-        err.classList.remove("hidden");
-        return;
-      }
-      err.classList.add("hidden");
-
-      SoundFX.init();
-      state.initials = initials;
-      state.course = course;
-      state.mode = document.querySelector('input[name="gameMode"]:checked').value;
-      state.speedPreset = document.getElementById("startSpeedSelect").value;
+<!-- ... existing ... -->
       state.score = 0;
       state.lives = 3;
+      state.usedContinue = false;
+      state.continueCount = 0;
       state.carbonCount = 0;
       state.currentWorldIndex = 0;
       state.worldsCompleted = [false, false, false];
@@ -2836,11 +2866,35 @@
       state.screen = "playing";
 
       document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("continueModal").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("touchControls").classList.remove("hidden");
 
       renderPeriodicTable();
-      buildWorldLevel(0);
+      buildWorldLevel(0, { preserveInventory: false, keepPower: false });
+    });
+
+    // Continuar en el mundo actual tras quedarse sin vidas (conservando progreso y puntos)
+    document.getElementById("btnContinueWorld").addEventListener("click", () => {
+      SoundFX.init();
+      state.usedContinue = true;
+      state.continueCount++;
+      state.lives = 3;
+      state.screen = "playing";
+
+      document.getElementById("continueModal").classList.add("hidden");
+      document.getElementById("hud").classList.remove("hidden");
+      document.getElementById("touchControls").classList.remove("hidden");
+
+      showToast("▶ ¡Continuas en el mundo actual con 3 vidas! ¡A por el final!", 2800);
+      buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: false });
+    });
+
+    // Reiniciar partida completa desde cero
+    document.getElementById("btnRestartFromZero").addEventListener("click", () => {
+      document.getElementById("continueModal").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      state.screen = "start";
     });
 
     document.getElementById("btnRestart").addEventListener("click", () => {
@@ -2848,39 +2902,7 @@
       document.getElementById("startScreen").classList.remove("hidden");
       state.screen = "start";
     });
-
-    function togglePeriodicModal() {
-      const modal = document.getElementById("periodicModal");
-      if (modal.classList.contains("hidden")) {
-        modal.classList.remove("hidden");
-        if (state.screen === "playing") state.screen = "paused";
-      } else {
-        modal.classList.add("hidden");
-        if (state.screen === "paused") state.screen = "playing";
-      }
-    }
-
-    document.getElementById("btnStartPeriodic").addEventListener("click", togglePeriodicModal);
-    document.getElementById("btnPeriodicTable").addEventListener("click", togglePeriodicModal);
-    document.getElementById("btnQuizPeriodic").addEventListener("click", togglePeriodicModal);
-    document.getElementById("btnClosePeriodic").addEventListener("click", togglePeriodicModal);
-
-    document.getElementById("btnToggleMute").addEventListener("click", e => {
-      SoundFX.muted = !SoundFX.muted;
-      e.target.textContent = SoundFX.muted ? "🔇" : "🔊";
-    });
-
-    document.getElementById("hudSpeedSelect").addEventListener("change", e => {
-      state.speedPreset = e.target.value;
-      document.getElementById("startSpeedSelect").value = e.target.value;
-      const labels = {
-        tranquila: "🐢 Velocidad Tranquila / Aula activada",
-        estandar: "⚡ Velocidad Estándar activada",
-        rapida: "🚀 Velocidad Rápida activada"
-      };
-      showToast(labels[state.speedPreset] || "Velocidad actualizada", 1800);
-    });
-
+<!-- ... existing ... -->
     window.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
@@ -2888,7 +2910,13 @@
         if (state.screen === "playing") e.preventDefault();
         keys.jump = true;
       }
-      if ((e.key === "f" || e.key === "F" || e.key === "Shift") && state.screen === "playing") {
+      // Sprint estilo Mario: Z o Control
+      if (e.key === "z" || e.key === "Z" || e.key === "Control") {
+        keys.sprint = true;
+      }
+      // Disparo sin conflictos con Mayúsculas/StickyKeys: AltGr (code === "AltRight") o tecla X
+      if ((e.code === "AltRight" || e.key === "x" || e.key === "X") && state.screen === "playing") {
+        e.preventDefault();
         shootFireball();
       }
       if ((e.key === "t" || e.key === "T") && (state.screen === "playing" || state.screen === "paused")) {
@@ -2900,6 +2928,7 @@
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") keys.jump = false;
+      if (e.key === "z" || e.key === "Z" || e.key === "Control") keys.sprint = false;
     });
 
     function bindTouchButton(btnId, keyName) {
@@ -2922,6 +2951,7 @@
 
     bindTouchButton("btnLeft", "left");
     bindTouchButton("btnRight", "right");
+    bindTouchButton("btnSprint", "sprint");
     bindTouchButton("btnJump", "jump");
 
     const btnFireEl = document.getElementById("btnFire");
