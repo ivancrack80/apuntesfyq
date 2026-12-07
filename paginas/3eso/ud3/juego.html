@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Super Enlace Bros: Misión Química 3º ESO</title>
-  <!-- Tailwind CSS para UI limpia, responsiva y accesible -->
+  <title>Super Enlace Bros — Química 3.º ESO</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuentes retro y legible -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     * {
@@ -15,38 +13,61 @@
       -webkit-user-select: none;
       touch-action: manipulation;
     }
+
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background-color: #0f172a;
       font-family: 'Inter', sans-serif;
     }
+
     .font-retro {
       font-family: 'Press Start 2P', monospace;
     }
+
+    #appShell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #canvasWrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f172a;
+    }
+
     canvas {
       display: block;
       width: 100%;
       height: 100%;
       image-rendering: pixelated;
     }
-    /* Estilos de botones retro táctiles */
+
     .retro-btn {
-      box-shadow: 0 4px 0 #1e293b;
-      transition: transform 0.08s, box-shadow 0.08s;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
+
     .retro-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 #1e293b;
+      box-shadow: 0 1px 0 #0f172a;
     }
-    /* Scroll interno solo en modales si la pantalla es muy pequeña */
+
     .modal-scroll {
-      max-height: 85vh;
+      max-height: 86vh;
       overflow-y: auto;
     }
+
     /* Código de colores DUA constante */
     .chem-metal { background-color: #2563eb; color: #ffffff; border-color: #93c5fd; }
     .chem-nonmetal { background-color: #ea580c; color: #ffffff; border-color: #fdba74; }
@@ -54,242 +75,237 @@
     .chem-electron { background-color: #eab308; color: #0f172a; border-color: #fef08a; }
   </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden text-slate-900">
+<body class="text-slate-900">
+  <div id="appShell">
+    <!-- HUD SUPERIOR (Visible durante la partida) -->
+    <header id="hud" class="hidden w-full z-20 bg-slate-900/95 text-white px-2.5 sm:px-4 py-2 border-b-2 border-slate-700 flex flex-col gap-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Mundo, Vidas, Potenciador, Carbono 1UP -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="hudWorldName" class="text-xs font-extrabold bg-indigo-950 text-indigo-200 px-2.5 py-1 rounded-lg border border-indigo-500/60">
+            Mundo 1/3
+          </span>
+          <span id="hudLives" class="text-xs sm:text-sm bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600 font-bold" title="Vidas restantes">
+            ❤️❤️❤️
+          </span>
+          <span id="hudPowerBadge" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600 font-bold text-cyan-300" title="Estado físico del personaje">
+            ⚛️ Pequeño
+          </span>
+          <span id="hudCarbonCount" class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600 font-mono font-bold text-orange-300" title="3 Carbonos = +1 Vida (1UP)">
+            C: 0/3
+          </span>
+        </div>
 
-  <!-- LIENZO PRINCIPAL DEL JUEGO -->
-  <canvas id="gameCanvas"></canvas>
+        <!-- Misión química e inventario -->
+        <div class="flex-1 min-w-[230px] bg-slate-800/95 px-3 py-1.5 rounded-lg border border-indigo-500/50 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <span class="text-indigo-300 font-semibold">Objetivo: </span>
+            <span id="hudTargetName" class="font-extrabold text-white">--</span>
+          </div>
+          <div id="hudInventory" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
 
-  <!-- HUD SUPERIOR (Visible durante la partida) -->
-  <div id="hud" class="hidden absolute top-0 left-0 w-full z-20 pointer-events-none p-2 sm:p-3 flex flex-col gap-2">
-    <!-- Barra principal de estado -->
-    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 text-white px-3 py-2 rounded-xl border-2 border-slate-700 shadow-lg pointer-events-auto">
-      <!-- Jugador, Mundo, Vidas y Estado Potenciador -->
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <button id="btnFire" class="hidden retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-600/95 border-2 border-amber-300 text-white text-xl font-extrabold flex items-center justify-center active:bg-orange-500" aria-label="Disparar llama espectral">🔥</button>
-        <button id="btnSprint" class="retro-btn px-4 h-14 sm:h-16 rounded-2xl bg-amber-500/90 border-2 border-amber-200 text-slate-950 text-xs sm:text-sm font-black flex items-center justify-center active:bg-amber-400" aria-label="Correr">CORRER ⚡</button>
-        <button id="btnJump" class="retro-btn px-6 h-14 sm:h-16 rounded-2xl bg-emerald-600/90 border-2 border-emerald-300 text-white text-base sm:text-lg font-extrabold flex items-center justify-center active:bg-emerald-500" aria-label="Saltar">SALTAR ▲</button>
-      </div>
-  </div>
-        <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600" title="Vidas restantes">
-          <span id="hudLives" class="text-sm sm:text-base tracking-widest">❤️❤️❤️</span>
-        </div>
-        <div id="hudPowerBadge" class="hidden sm:flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600 text-[11px] font-bold text-cyan-300" title="Estado físico del personaje">
-          <span>⚛️ Normal</span>
-        </div>
-        <div class="hidden lg:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600" title="Carbonos recogidos (3 = 1UP)">
-          <span class="text-xs font-bold text-orange-400">C (1UP):</span>
-          <span id="hudCarbonCount" class="text-xs font-mono font-bold">0/3</span>
-        </div>
-      </div>
-
-      <!-- Objetivo Químico e Inventario Actual -->
-      <div class="flex-1 min-w-[220px] bg-slate-800/95 px-3 py-1.5 rounded-lg border border-indigo-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-        <div>
-          <span class="text-[10px] uppercase tracking-wider text-indigo-300 font-semibold block">Sustancia objetivo:</span>
-          <span id="hudTargetName" class="text-xs sm:text-sm font-extrabold text-white">Dicloruro de calcio</span>
-        </div>
-        <div id="hudInventory" class="flex flex-wrap items-center gap-1.5">
-          <!-- Fichas dinámicas de átomos/iones requeridos -->
+        <!-- Puntos y controles rápidos -->
+        <div class="flex items-center gap-2">
+          <div class="text-right mr-1">
+            <span class="text-[10px] text-slate-400 block leading-none">PUNTOS</span>
+            <span id="hudScore" class="font-retro text-xs text-emerald-400">0000</span>
+          </div>
+          <button id="btnPeriodicTable" type="button" class="retro-btn bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-indigo-300">
+            🧪 Tabla (T)
+          </button>
+          <select id="hudSpeedSelect" aria-label="Velocidad de juego" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-2 py-1.5 rounded-lg border border-slate-500 cursor-pointer">
+            <option value="tranquila" selected>🐢 Tranquila</option>
+            <option value="estandar">⚡ Estándar</option>
+            <option value="rapida">🚀 Rápida</option>
+          </select>
+          <button id="btnToggleMute" type="button" class="retro-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-500" title="Activar/Silenciar sonido">
+            🔊
+          </button>
         </div>
       </div>
 
-      <!-- Puntuación y Botones de Apoyo DUA -->
-      <div class="flex items-center gap-2">
-        <div class="text-right mr-1">
-          <span class="text-[10px] text-slate-400 block">PUNTOS</span>
-          <span id="hudScore" class="font-retro text-xs sm:text-sm text-emerald-400">0000</span>
+      <!-- Barra de guía paso a paso fija en Modo Adaptado TEA/ACS -->
+      <div id="teaBanner" class="hidden bg-amber-50 border-2 border-amber-500 text-slate-900 px-3 py-1.5 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+        <div class="flex items-center gap-2">
+          <span class="bg-amber-500 text-white font-bold px-2 py-0.5 rounded text-[11px]">GUÍA TEA</span>
+          <span id="teaStepText">Paso 1: Golpea bloques [?] desde abajo para obtener lo que pide la misión.</span>
         </div>
-        <button id="btnPeriodicTable" class="retro-btn bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg border border-indigo-300 flex items-center gap-1.5" title="Abrir Tabla Periódica Visual (Tecla T)">
-          <span>🧪</span>
-          <span class="hidden sm:inline">Tabla (T)</span>
-        </button>
-        <!-- Selector rápido de velocidad durante la partida -->
-        <select id="hudSpeedSelect" class="retro-btn bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold px-2 py-2 rounded-lg border border-slate-500 cursor-pointer" title="Ajustar velocidad del juego">
-          <option value="tranquila" selected>🐢 Tranquila</option>
-          <option value="estandar">⚡ Estándar</option>
-          <option value="rapida">🚀 Rápida</option>
-        </select>
-        <button id="btnToggleMute" class="retro-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-2.5 py-2 rounded-lg border border-slate-500" title="Activar/Silenciar sonido">
-          🔊
-        </button>
+        <div class="flex items-center gap-1.5 text-[11px]">
+          <span class="px-2 py-0.5 rounded chem-metal font-bold">Azul = Metal</span>
+          <span class="px-2 py-0.5 rounded chem-nonmetal font-bold">Naranja = No metal</span>
+          <span class="px-2 py-0.5 rounded chem-electron font-bold">Amarillo = e⁻</span>
+        </div>
       </div>
+    </header>
+
+    <!-- Notificación flotante no intrusiva -->
+    <div id="toastMessage" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 text-white border-2 border-amber-400 px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold text-center max-w-md">
+      Mensaje del juego
     </div>
 
-    <!-- BARRA DE ANTICIPACIÓN VISUAL ESTRUCTURADA (Especial TEA / ACS) -->
-    <div id="teaBanner" class="hidden bg-amber-50/95 border-2 border-amber-500 text-slate-900 px-3 py-2 rounded-xl shadow-md flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
-      <div class="flex items-center gap-2">
-        <span class="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded">GUÍA PASO A PASO</span>
-        <span id="teaStepText">PASO 1: Golpea los bloques [?] desde abajo para sacar elementos.</span>
-      </div>
-      <div class="flex items-center gap-2 text-xs">
-        <span class="px-2 py-0.5 rounded chem-metal font-bold">Azul = Metal</span>
-        <span class="px-2 py-0.5 rounded chem-nonmetal font-bold">Naranja = No metal</span>
-        <span class="px-2 py-0.5 rounded chem-noble font-bold">Verde = Gas noble</span>
-      </div>
-    </div>
-  </div>
+    <!-- Lienzo principal -->
+    <main id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+    </main>
 
-  <!-- NOTIFICACIÓN FLOTANTE NO INTRUSIVA (Sustituye a alert) -->
-  <div id="toastMessage" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 text-white border-2 border-amber-400 px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold text-center max-w-md transition-opacity">
-    Mensaje del juego
-  </div>
-
-  <!-- CONTROLES TÁCTILES EN PANTALLA (Tablets / Móviles) -->
-  <div id="touchControls" class="hidden fixed bottom-4 left-0 w-full z-20 px-4 flex justify-between items-end pointer-events-none md:opacity-85">
-    <div class="flex gap-3 pointer-events-auto">
-      <button id="btnLeft" class="retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800/85 border-2 border-slate-500 text-white text-2xl font-bold flex items-center justify-center active:bg-indigo-600" aria-label="Mover izquierda">◀</button>
-      <button id="btnRight" class="retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800/85 border-2 border-slate-500 text-white text-2xl font-bold flex items-center justify-center active:bg-indigo-600" aria-label="Mover derecha">▶</button>
-    </div>
-    <div class="flex gap-3 pointer-events-auto">
-      <button id="btnFire" class="hidden retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-600/95 border-2 border-amber-300 text-white text-xl font-extrabold flex items-center justify-center active:bg-orange-500" aria-label="Disparar llama espectral">🔥</button>
-      <button id="btnJump" class="retro-btn px-6 h-14 sm:h-16 rounded-2xl bg-emerald-600/90 border-2 border-emerald-300 text-white text-base sm:text-lg font-extrabold flex items-center justify-center active:bg-emerald-500" aria-label="Saltar">SALTAR ▲</button>
+    <!-- Controles táctiles en pantalla -->
+    <div id="touchControls" class="hidden fixed bottom-4 left-0 w-full z-20 px-4 flex justify-between items-end pointer-events-none">
+      <div class="flex gap-2.5 pointer-events-auto">
+        <button id="btnLeft" type="button" class="retro-btn w-14 h-14 rounded-2xl bg-slate-800/90 border-2 border-slate-500 text-white text-xl font-bold flex items-center justify-center" aria-label="Mover izquierda">◀</button>
+        <button id="btnRight" type="button" class="retro-btn w-14 h-14 rounded-2xl bg-slate-800/90 border-2 border-slate-500 text-white text-xl font-bold flex items-center justify-center" aria-label="Mover derecha">▶</button>
+        <button id="btnSprint" type="button" class="retro-btn px-3 h-14 rounded-2xl bg-amber-500/90 border-2 border-amber-200 text-slate-950 text-xs font-black flex items-center justify-center" aria-label="Correr">⚡ CORRER</button>
+      </div>
+      <div class="flex gap-2.5 pointer-events-auto">
+        <button id="btnFire" type="button" class="hidden retro-btn w-14 h-14 rounded-2xl bg-orange-600/95 border-2 border-amber-300 text-white text-xl font-extrabold flex items-center justify-center" aria-label="Disparar bola de fuego">🔥</button>
+        <button id="btnJump" type="button" class="retro-btn px-5 h-14 rounded-2xl bg-emerald-600/95 border-2 border-emerald-300 text-white text-sm font-extrabold flex items-center justify-center" aria-label="Saltar">▲ SALTAR</button>
+      </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 1: PORTADA E IDENTIFICACIÓN                                  -->
+  <!-- PANTALLA 1: INICIO E IDENTIFICACIÓN                                   -->
   <!-- ===================================================================== -->
   <div id="startScreen" class="fixed inset-0 z-30 flex items-center justify-center bg-gradient-to-b from-sky-500 via-sky-400 to-emerald-600 p-3 sm:p-6">
     <div class="bg-white/95 backdrop-blur-md w-full max-w-2xl rounded-2xl border-4 border-slate-900 shadow-2xl p-5 sm:p-7 modal-scroll">
       <div class="text-center mb-4">
-        <span class="inline-block bg-amber-400 text-slate-900 font-bold text-xs px-3 py-1 rounded-full border-2 border-slate-900 mb-2">FÍSICA Y QUÍMICA • 3º ESO</span>
-        <h1 class="font-retro text-lg sm:text-2xl text-slate-900 leading-snug mb-1.5">SUPER ENLACE BROS</h1>
-        <p class="text-sm sm:text-base font-semibold text-slate-700">Misión: Elementos, Compuestos y los 3 Tipos de Enlace Químico</p>
+        <span class="inline-block bg-amber-400 text-slate-900 font-bold text-xs px-3 py-1 rounded-full border-2 border-slate-900 mb-2">
+          FÍSICA Y QUÍMICA • 3.º ESO
+        </span>
+        <h1 class="font-retro text-lg sm:text-2xl text-slate-900 leading-snug mb-1.5">
+          SUPER ENLACE BROS
+        </h1>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700">
+          Misión: Elementos, sustancias simples vs. compuestos, enlaces químicos y propiedades
+        </p>
       </div>
 
-      <!-- Formulario de identificación (RGPD: solo iniciales y curso) -->
+      <!-- Datos del alumno/a -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         <div>
           <label for="inputInitials" class="block text-xs font-bold text-slate-700 uppercase mb-1">Iniciales del alumno/a *</label>
-          <input id="inputInitials" type="text" maxlength="10" placeholder="Ej. A.M.R." class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-900 uppercase" />
+          <input id="inputInitials" type="text" maxlength="10" placeholder="Ej. L.G.M." class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-900 uppercase" />
         </div>
         <div>
-          <label for="inputCourse" class="block text-xs font-bold text-slate-700 uppercase mb-1">Curso y Grupo *</label>
-          <input id="inputCourse" type="text" maxlength="15" placeholder="Ej. 3º ESO B" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-900" />
+          <label for="inputCourse" class="block text-xs font-bold text-slate-700 uppercase mb-1">Curso / Grupo *</label>
+          <input id="inputCourse" type="text" maxlength="15" placeholder="Ej. 3.º ESO A" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-slate-900" />
         </div>
       </div>
 
-      <!-- Selector de Accesibilidad DUA / TEA -->
+      <!-- Modo DUA -->
       <div class="mb-4">
-        <span class="block text-xs font-bold text-slate-700 uppercase mb-2">Selecciona modalidad de juego (DUA):</span>
+        <span class="block text-xs font-bold text-slate-700 uppercase mb-2">Modalidad de juego (DUA):</span>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="cursor-pointer border-2 border-indigo-600 bg-indigo-50 rounded-xl p-3 flex items-start gap-2.5 transition" id="cardModeStandard">
-            <input type="radio" name="gameMode" value="Estándar" checked class="mt-1 accent-indigo-600" />
+          <label id="cardModeStandard" class="cursor-pointer border-2 border-indigo-600 bg-indigo-50 rounded-xl p-3 flex items-start gap-2.5 transition">
+            <input type="radio" name="gameMode" value="Estándar 3.º ESO" checked class="mt-1 accent-indigo-600" />
             <div>
-              <span class="font-extrabold text-sm text-indigo-950 block">🎮 Modo Estándar (3º ESO)</span>
-              <span class="text-xs text-slate-700">Con enemigos retro saltables, potenciadores químicos, precipicios y reto completo.</span>
+              <span class="font-extrabold text-sm text-indigo-950 block">🎮 Estándar 3.º ESO</span>
+              <span class="text-xs text-slate-700">Enemigos, precipicios, potenciadores y test en Casa con efecto aniquilador (&lt;6/8).</span>
             </div>
           </label>
-          <label class="cursor-pointer border-2 border-slate-300 bg-slate-50 rounded-xl p-3 flex items-start gap-2.5 transition" id="cardModeTEA">
+          <label id="cardModeTEA" class="cursor-pointer border-2 border-slate-300 bg-slate-50 rounded-xl p-3 flex items-start gap-2.5 transition">
             <input type="radio" name="gameMode" value="Adaptado TEA/ACS" class="mt-1 accent-amber-600" />
             <div>
-              <span class="font-extrabold text-sm text-amber-900 block">🧩 Modo Adaptado (TEA / ACS)</span>
-              <span class="text-xs text-slate-700">Guía visual paso a paso fija, sin enemigos móviles, reaparición segura en caídas y lenguaje directo.</span>
+              <span class="font-extrabold text-sm text-amber-900 block">🧩 Adaptado TEA/ACS</span>
+              <span class="text-xs text-slate-700">Guía paso a paso fija, sin daño punitivo ni pérdida de vida por caída y pistas claras.</span>
             </div>
           </label>
         </div>
       </div>
 
-      <!-- Selector de velocidad de juego -->
+      <!-- Velocidad inicial -->
       <div class="mb-4">
-        <label for="startSpeedSelect" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Velocidad de juego (recomendada: Tranquila / Aula):</label>
+        <label for="startSpeedSelect" class="block text-xs font-bold text-slate-700 uppercase mb-1">Velocidad inicial:</label>
         <select id="startSpeedSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-xs sm:text-sm text-slate-900 bg-white">
-          <option value="tranquila" selected>🐢 Tranquila / Aula (~72 px/s en elementos — ideal para capturar átomos, iones y e⁻)</option>
-          <option value="estandar">⚡ Estándar (~110 px/s en elementos — ritmo clásico moderado)</option>
-          <option value="rapida">🚀 Rápida (~155 px/s en elementos — mayor reto)</option>
+          <option value="tranquila" selected>🐢 Tranquila (ideal para capturar elementos, iones y e⁻)</option>
+          <option value="estandar">⚡ Estándar (ritmo intermedio)</option>
+          <option value="rapida">🚀 Rápida (mayor reto)</option>
         </select>
       </div>
 
-      <!-- Breve leyenda de mecánicas y potenciadores -->
-      <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 mb-4 text-xs text-slate-700 space-y-1.5">
-        <p class="font-bold text-slate-900">¿Cómo se juega y qué potenciadores hay?</p>
-        <p>1. Golpea los bloques <span class="font-mono font-bold bg-amber-300 px-1.5 rounded border border-slate-700">[?]</span> desde abajo para liberar átomos, iones o electrones (se restauran tras 18 s). Si caes tras pasar el 50% del mundo, conservas tus piezas.</p>
-        <p>2. <strong>Escalera de potencia:</strong> <span class="font-bold text-emerald-700">🍄 Isótopo He</span> pasa de Pequeño a Grande (salto +12%, rompe ladrillos). <span class="font-bold text-orange-700">🔥 Fotón Na*</span> sube de Grande a Fuego (<kbd class="bg-white px-1 border rounded">AltGr</kbd> o <kbd class="bg-white px-1 border rounded">X</kbd> para disparar). Al recibir daño baja un nivel: Fuego → Grande → Pequeño. Mantén <kbd class="bg-white px-1 border rounded">Z</kbd> o <kbd class="bg-white px-1 border rounded">Ctrl</kbd> para correr y saltar más lejos.</p>
-        <p>3. En <strong>CASA</strong> debes aprobar el test de propiedades (mínimo 6/8 aciertos): si no lo apruebas, tiene <strong>efecto aniquilador</strong> y vuelves al inicio del mundo. 3 Carbonos (C) = <span class="font-bold text-indigo-700">1 VIDA EXTRA</span>.</p>
+      <!-- Resumen de mecánicas -->
+      <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 mb-4 text-xs text-slate-700 space-y-1">
+        <p class="font-bold text-slate-900">Mecánicas clave:</p>
+        <p>• Golpea bloques <strong>[?]</strong> desde abajo (se restauran a los 18 s o si su ítem cae al vacío). Checkpoint al superar el 50% del nivel.</p>
+        <p>• <strong>Potenciadores:</strong> Pequeño → <strong>Grande (He*)</strong> (+salto, rompe ladrillos, absorbe 1 golpe) → <strong>Fuego (Na*)</strong> (dispara con <code>AltGr</code> o <code>X</code>; solo si ya eres Grande; al recibir daño bajas 1 escalón).</p>
+        <p>• Cada <strong>3 Carbonos (C)</strong> = <strong>+1 VIDA (1UP)</strong>. En <strong>CASA</strong> aprueba el test (mínimo 6/8).</p>
       </div>
 
-      <p id="startError" class="hidden text-xs font-bold text-red-600 text-center mb-3">Por favor, escribe tus iniciales y tu curso antes de empezar.</p>
+      <p id="startError" class="hidden text-xs font-bold text-red-600 text-center mb-3">
+        Escribe tus iniciales y tu curso/grupo antes de empezar.
+      </p>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
-        <button id="btnStartPeriodic" type="button" class="retro-btn sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border-2 border-slate-900">
+        <button id="btnStartPeriodic" type="button" class="retro-btn bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border-2 border-slate-900">
           🧪 Tabla Periódica
         </button>
         <button id="btnStartGame" type="button" class="retro-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-retro text-xs sm:text-base py-3.5 rounded-xl border-2 border-slate-900">
-          ¡EMPEZAR MISIÓN!
+          ▶ EMPEZAR MISIÓN
         </button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 2: TABLA PERIÓDICA VISUAL SIMPLIFICADA (APOYO DUA)           -->
+  <!-- PANTALLA 2: TABLA PERIÓDICA VISUAL SIMPLIFICADA                      -->
   <!-- ===================================================================== -->
   <div id="periodicModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3">
     <div class="bg-white w-full max-w-3xl rounded-2xl border-4 border-slate-900 shadow-2xl p-4 sm:p-6 modal-scroll">
       <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3 mb-4">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🧪 Tabla Periódica Visual (3º ESO)</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🧪 Tabla Periódica Visual (3.º ESO)</h2>
           <p class="text-xs text-slate-600">Consulta el tipo de elemento y sus electrones de valencia.</p>
         </div>
-        <button id="btnClosePeriodic" class="retro-btn bg-red-500 hover:bg-red-400 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Cerrar (T)</button>
+        <button id="btnClosePeriodic" type="button" class="retro-btn bg-red-500 hover:bg-red-400 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
+          Cerrar (T)
+        </button>
       </div>
 
-      <!-- Leyenda DUA -->
       <div class="flex flex-wrap gap-2 mb-4 text-xs font-bold">
-        <span class="px-3 py-1 rounded-lg chem-metal">🔵 METALES: Ceden electrones (forman cationes +)</span>
-        <span class="px-3 py-1 rounded-lg chem-nonmetal">🟠 NO METALES: Captan o comparten electrones</span>
-        <span class="px-3 py-1 rounded-lg chem-noble">🟢 GASES NOBLES: Capa completa (no forman enlace)</span>
+        <span class="px-3 py-1 rounded-lg chem-metal">🔵 METALES: Ceden electrones (cationes +)</span>
+        <span class="px-3 py-1 rounded-lg chem-nonmetal">🟠 NO METALES: Captan o comparten e⁻</span>
+        <span class="px-3 py-1 rounded-lg chem-noble">🟢 GASES NOBLES: Capa completa</span>
       </div>
 
-      <!-- Cuadrícula de elementos relevantes en el juego -->
-      <div id="periodicGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <!-- Generado dinámicamente por JS -->
-      </div>
+      <div id="periodicGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 3: CUESTIONARIO EN "CASA" (LABORATORIO DE PROPIEDADES)       -->
+  <!-- PANTALLA 3: CUESTIONARIO EN "CASA"                                    -->
   <!-- ===================================================================== -->
   <div id="quizModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/85 backdrop-blur-sm p-3">
     <div class="bg-white w-full max-w-2xl rounded-2xl border-4 border-slate-900 shadow-2xl p-4 sm:p-6 modal-scroll">
-      <!-- Cabecera del Laboratorio -->
       <div class="flex items-center justify-between bg-indigo-950 text-white px-4 py-3 rounded-xl mb-4">
         <div>
-          <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">🏠 LABORATORIO DE ANÁLISIS</span>
-          <h2 id="quizSubstanceTitle" class="text-base sm:text-lg font-extrabold">Dicloruro de calcio (CaCl₂)</h2>
+          <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">🏠 CASA • ANÁLISIS DE PROPIEDADES</span>
+          <h2 id="quizSubstanceTitle" class="text-base sm:text-lg font-extrabold">--</h2>
         </div>
-        <span id="quizProgressBadge" class="bg-indigo-700 px-3 py-1 rounded-lg text-xs font-bold border border-indigo-400">Pregunta 1 / 8</span>
+        <span id="quizProgressBadge" class="bg-indigo-700 px-3 py-1 rounded-lg text-xs font-bold border border-indigo-400">
+          Pregunta 1 / 8
+        </span>
       </div>
 
-      <!-- Enunciado de la pregunta actual -->
-      <div class="mb-4">
-        <p id="quizQuestionText" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
-          ¿Qué tipo de elementos químicos participan en esta sustancia?
-        </p>
-      </div>
+      <p id="quizQuestionText" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed mb-4"></p>
 
-      <!-- Caja de Pistas Sucesivas (Apoyo DUA ante errores) -->
       <div id="quizHintBox" class="hidden mb-4 bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-xl text-xs sm:text-sm text-amber-950">
-        <span id="quizHintLevel" class="font-extrabold uppercase block mb-1">💡 Pista 1:</span>
-        <p id="quizHintText">Observa el color de los elementos recogidos en la Tabla Periódica.</p>
+        <span id="quizHintLevel" class="font-extrabold uppercase block mb-1">💡 Pista:</span>
+        <p id="quizHintText"></p>
       </div>
 
-      <!-- Opciones de respuesta -->
-      <div id="quizOptions" class="grid grid-cols-1 gap-2.5 mb-4">
-        <!-- Botones generados dinámicamente -->
-      </div>
+      <div id="quizOptions" class="grid grid-cols-1 gap-2.5 mb-4"></div>
 
-      <!-- Botón de acceso rápido a Tabla Periódica dentro del laboratorio -->
       <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-xs text-slate-500">
-        <span>Mínimo 6/8 aciertos para aprobar el test (efecto aniquilador si suspende). +200 pts a la 1ª.</span>
-        <button id="btnQuizPeriodic" class="text-indigo-700 font-bold underline hover:text-indigo-900">Ver Tabla Periódica</button>
+        <span>Mínimo 6/8 para aprobar (efecto aniquilador si suspende en Estándar).</span>
+        <button id="btnQuizPeriodic" type="button" class="text-indigo-700 font-bold underline hover:text-indigo-900">
+          Ver Tabla Periódica
+        </button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 3B: SIN VIDAS / OPCIÓN CONTINUAR EN EL MUNDO ACTUAL          -->
+  <!-- PANTALLA 3B: MODAL CONTINUAR SIN VIDAS                                -->
   <!-- ===================================================================== -->
   <div id="continueModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/85 backdrop-blur-sm p-3">
     <div class="bg-white w-full max-w-lg rounded-2xl border-4 border-amber-500 shadow-2xl p-5 sm:p-6 text-center">
@@ -298,11 +314,11 @@
       </span>
       <h2 class="font-retro text-base sm:text-lg text-slate-900 mb-2">¿CONTINUAR LA MISIÓN?</h2>
       <p id="continueSummaryText" class="text-xs sm:text-sm text-slate-700 mb-4">
-        Conservas tus mundos completados y tu puntuación actual. Puedes continuar en este mundo con 3 vidas nuevas para completar todo el juego.
+        Conservas tus puntos y mundos completados.
       </p>
       <div class="flex flex-col sm:flex-row gap-3">
         <button id="btnContinueWorld" type="button" class="retro-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl border-2 border-slate-900">
-          ▶ Continuar en este mundo
+          ▶ Continuar en este mundo (+3 vidas)
         </button>
         <button id="btnRestartFromZero" type="button" class="retro-btn bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl border-2 border-slate-900">
           ↺ Reiniciar desde cero
@@ -312,47 +328,47 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- PANTALLA 4: DIPLOMA FINAL Y REGISTRO EN GOOGLE SHEETS                 -->
+  <!-- PANTALLA 4: RESUMEN FINAL Y REGISTRO EN GOOGLE SHEETS                 -->
   <!-- ===================================================================== -->
   <div id="endScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/90 backdrop-blur-md p-3">
     <div class="bg-white w-full max-w-xl rounded-2xl border-4 border-amber-400 shadow-2xl p-5 sm:p-7 modal-scroll text-center">
       <div id="endBadge" class="inline-block bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full border border-emerald-400 mb-2">
         ¡MISIÓN COMPLETADA!
       </div>
-      <h2 id="endTitle" class="font-retro text-base sm:text-xl text-slate-900 mb-2">DIPLOMA DE QUÍMICA 3º ESO</h2>
+      <h2 id="endTitle" class="font-retro text-base sm:text-xl text-slate-900 mb-2">DIPLOMA DE QUÍMICA 3.º ESO</h2>
       <p id="endSubtitle" class="text-xs sm:text-sm text-slate-600 mb-4">Resumen de resultados de la partida</p>
 
-      <!-- Tarjeta de datos del alumno -->
       <div class="bg-slate-50 rounded-xl border-2 border-slate-200 p-4 mb-4 text-left text-xs sm:text-sm space-y-2">
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500 font-semibold">Alumno/a y Curso:</span>
-          <span id="endStudent" class="font-extrabold text-slate-900">J.G.M. • 3º ESO A</span>
+          <span id="endStudent" class="font-extrabold text-slate-900">--</span>
         </div>
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500 font-semibold">Modalidad:</span>
-          <span id="endMode" class="font-bold text-indigo-700">Estándar</span>
+          <span id="endMode" class="font-bold text-indigo-700">--</span>
         </div>
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500 font-semibold">Mundos superados:</span>
-          <span id="endWorlds" class="font-bold text-slate-900">Mundo 1 ✅ | Mundo 2 ✅ | Mundo 3 ✅</span>
+          <span id="endWorlds" class="font-bold text-slate-900">--</span>
         </div>
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
-          <span class="text-slate-500 font-semibold">Cuestionarios de Laboratorio:</span>
-          <span id="endQuizStats" class="font-bold text-slate-900">18 aciertos / 2 fallos</span>
+          <span class="text-slate-500 font-semibold">Cuestionarios en Casa:</span>
+          <span id="endQuizStats" class="font-bold text-slate-900">--</span>
         </div>
         <div class="flex justify-between pt-1">
           <span class="text-slate-700 font-bold">PUNTUACIÓN TOTAL:</span>
-          <span id="endScore" class="font-retro text-sm sm:text-base text-emerald-600">4500 PTS</span>
+          <span id="endScore" class="font-retro text-sm sm:text-base text-emerald-600">0 PTS</span>
         </div>
       </div>
 
-      <!-- Estado de envío a Google Sheets + Código de respaldo -->
-      <div id="sheetsStatusBox" class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 mb-4 text-xs text-indigo-950">
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 mb-4 text-xs text-indigo-950">
         <p id="sheetsStatusText" class="font-semibold">Registrando resultados...</p>
-        <p class="mt-1 text-[11px] text-slate-600">Código de verificación: <span id="verificationCode" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-300 select-all">---</span></p>
+        <p class="mt-1 text-[11px] text-slate-600">
+          Código de verificación: <span id="verificationCode" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-300 select-all">---</span>
+        </p>
       </div>
 
-      <button id="btnRestart" class="retro-btn w-full bg-indigo-600 hover:bg-indigo-500 text-white font-retro text-xs sm:text-sm py-3.5 rounded-xl border-2 border-slate-900">
+      <button id="btnRestart" type="button" class="retro-btn w-full bg-indigo-600 hover:bg-indigo-500 text-white font-retro text-xs sm:text-sm py-3.5 rounded-xl border-2 border-slate-900">
         JUGAR DE NUEVO
       </button>
     </div>
@@ -362,26 +378,25 @@
     /**
      * ============================================================================
      * CONFIGURACIÓN DOCENTE: URL DE GOOGLE APPS SCRIPT PARA GOOGLE SHEETS
-     * Pega aquí entre comillas la URL de tu aplicación web desplegada en Apps Script.
      * ============================================================================
      */
     const GOOGLE_SCRIPT_URL = "";
 
     /**
      * ============================================================================
-     * CONFIGURACIÓN CENTRALIZADA DE VELOCIDADES Y FÍSICA (ESTILO MARIO BROS)
+     * CONFIGURACIÓN CENTRALIZADA DE VELOCIDADES Y FÍSICA
      * ============================================================================
      */
     const SPEED_CONFIG = {
-      defaultPreset: "tranquila", // "tranquila" | "estandar" | "rapida"
+      defaultPreset: "tranquila",
       playerMoveSpeedPxPerSec: 245,
-      playerSprintSpeedPxPerSec: 345,   // Velocidad al mantener sprint (Z / Ctrl / botón CORRER)
-      playerJumpVelocityPxPerSec: -710, // Salto potente y fluido para subir a plataformas/bloques
-      superJumpMultiplier: 1.12,        // +12% altura/impulso cuando está en Grande o Fuego
-      sprintJumpMultiplier: 1.08,       // Ligero impulso extra al saltar corriendo
+      playerSprintSpeedPxPerSec: 345,
+      playerJumpVelocityPxPerSec: -710,
+      superJumpMultiplier: 1.12,
+      sprintJumpMultiplier: 1.08,
       gravityPxPerSec2: 1680,
-      questionBlockRestoreSec: 18,      // Segundos tras los que un bloque [?] golpeado se restaura
-      quizMinCorrectToPass: 6,          // Mínimo de aciertos sobre 8 para aprobar el test de Casa
+      questionBlockRestoreSec: 18,
+      quizMinCorrectToPass: 6,
       itemSlideSpeedPxPerSec: {
         tranquila: 72,
         estandar: 110,
@@ -409,31 +424,31 @@
 
     /**
      * ============================================================================
-     * 1. BASE DE DATOS QUÍMICA (3º ESO) Y TABLA PERIÓDICA VISUAL
+     * 1. BASE DE DATOS QUÍMICA (3.º ESO) Y TABLA PERIÓDICA VISUAL
      * ============================================================================
      */
     const PERIODIC_ELEMENTS = [
-      { symbol: "H",  name: "Hidrógeno", type: "nonmetal", valence: "1 e⁻", ion: "H⁺ / comparte 1", prop: "No metal gaseoso, comparte 1 electrón." },
-      { symbol: "He", name: "Helio",     type: "noble",    valence: "2 e⁻ (completa)", ion: "Neutro", prop: "Gas noble inerte, capa completa." },
-      { symbol: "C",  name: "Carbono",   type: "nonmetal", valence: "4 e⁻", ion: "Comparte 4", prop: "No metal, forma 4 enlaces covalentes." },
-      { symbol: "N",  name: "Nitrógeno", type: "nonmetal", valence: "5 e⁻", ion: "Comparte 3", prop: "No metal gaseoso, tiende a compartir 3 e⁻." },
-      { symbol: "O",  name: "Oxígeno",   type: "nonmetal", valence: "6 e⁻", ion: "O²⁻ / comparte 2", prop: "No metal, capta o comparte 2 electrones." },
-      { symbol: "F",  name: "Flúor",     type: "nonmetal", valence: "7 e⁻", ion: "F⁻", prop: "No metal muy reactivo, capta 1 electrón." },
-      { symbol: "Ne", name: "Neón",      type: "noble",    valence: "8 e⁻ (completa)", ion: "Neutro", prop: "Gas noble inerte, átomos aislados." },
-      { symbol: "Na", name: "Sodio",     type: "metal",    valence: "1 e⁻", ion: "Na⁺", prop: "Metal alcalino blando, cede 1 electrón." },
-      { symbol: "Mg", name: "Magnesio",  type: "metal",    valence: "2 e⁻", ion: "Mg²⁺", prop: "Metal brillante, cede 2 electrones." },
-      { symbol: "Al", name: "Aluminio",  type: "metal",    valence: "3 e⁻", ion: "Al³⁺", prop: "Metal ligero y dúctil, cede 3 electrones." },
-      { symbol: "Si", name: "Silicio",   type: "nonmetal", valence: "4 e⁻", ion: "Comparte 4", prop: "Semimetal/no metal, forma redes covalentes." },
-      { symbol: "S",  name: "Azufre",    type: "nonmetal", valence: "6 e⁻", ion: "S²⁻", prop: "No metal amarillo, capta 2 electrones." },
-      { symbol: "Cl", name: "Cloro",     type: "nonmetal", valence: "7 e⁻", ion: "Cl⁻ / comparte 1", prop: "No metal, capta 1 e⁻ (iónico) o comparte 1." },
-      { symbol: "Ca", name: "Calcio",    type: "metal",    valence: "2 e⁻", ion: "Ca²⁺", prop: "Metal alcalinotérreo, cede 2 electrones." },
-      { symbol: "Cu", name: "Cobre",     type: "metal",    valence: "2 e⁻", ion: "Cu²⁺", prop: "Metal rojizo, excelente conductor eléctrico." }
+      { symbol: "H",  name: "Hidrógeno", type: "nonmetal", valence: "1 e⁻", ion: "Comparte 1", prop: "No metal; suele compartir 1 electrón." },
+      { symbol: "He", name: "Helio",     type: "noble",    valence: "2 e⁻ (completa)", ion: "Neutro", prop: "Gas noble estable; no forma enlaces." },
+      { symbol: "C",  name: "Carbono",   type: "nonmetal", valence: "4 e⁻", ion: "Comparte 4", prop: "No metal; forma 4 enlaces covalentes." },
+      { symbol: "N",  name: "Nitrógeno", type: "nonmetal", valence: "5 e⁻", ion: "Comparte 3", prop: "No metal; tiende a compartir 3 e⁻." },
+      { symbol: "O",  name: "Oxígeno",   type: "nonmetal", valence: "6 e⁻", ion: "O²⁻ / comparte 2", prop: "No metal; capta 2 e⁻ (iónico) o comparte 2." },
+      { symbol: "F",  name: "Flúor",     type: "nonmetal", valence: "7 e⁻", ion: "F⁻", prop: "No metal muy reactivo; capta 1 e⁻." },
+      { symbol: "Ne", name: "Neón",      type: "noble",    valence: "8 e⁻ (completa)", ion: "Neutro", prop: "Gas noble; átomos aislados." },
+      { symbol: "Na", name: "Sodio",     type: "metal",    valence: "1 e⁻", ion: "Na⁺", prop: "Metal; cede 1 electrón de valencia." },
+      { symbol: "Mg", name: "Magnesio",  type: "metal",    valence: "2 e⁻", ion: "Mg²⁺", prop: "Metal; cede 2 electrones de valencia." },
+      { symbol: "Al", name: "Aluminio",  type: "metal",    valence: "3 e⁻", ion: "Al³⁺", prop: "Metal; cede 3 electrones de valencia." },
+      { symbol: "Si", name: "Silicio",   type: "nonmetal", valence: "4 e⁻", ion: "Comparte 4", prop: "Forma cristales covalentes muy duros." },
+      { symbol: "S",  name: "Azufre",    type: "nonmetal", valence: "6 e⁻", ion: "S²⁻", prop: "No metal; capta 2 electrones en enlaces iónicos." },
+      { symbol: "Cl", name: "Cloro",     type: "nonmetal", valence: "7 e⁻", ion: "Cl⁻ / comparte 1", prop: "No metal; capta 1 e⁻ (iónico) o comparte 1." },
+      { symbol: "Ca", name: "Calcio",    type: "metal",    valence: "2 e⁻", ion: "Ca²⁺", prop: "Metal; cede 2 electrones de valencia." },
+      { symbol: "Cu", name: "Cobre",     type: "metal",    valence: "2 e⁻", ion: "Cu²⁺", prop: "Metal; excelente conductor eléctrico." }
     ];
 
     const WORLDS_CONFIG = [
       {
         id: 1,
-        name: "MUNDO 1: EL REINO IÓNICO",
+        name: "MUNDO 1: REINO IÓNICO",
         skyTop: "#38bdf8",
         skyBottom: "#bae6fd",
         groundColor: "#b45309",
@@ -470,50 +485,42 @@
             quiz: {
               elementsType: "Metal + No metal",
               elementsHints: [
-                "Mira el color de tus fichas: Ca²⁺ es azul (Metal) y Cl⁻ es naranja (No metal).",
-                "El calcio tiene brillo metálico y tiende a ceder 2 electrones; el cloro es un no metal que capta 1 electrón.",
-                "La combinación correcta es Metal + No metal."
+                "Ca²⁺ es un ion metálico (azul) y Cl⁻ es un ion no metálico (naranja).",
+                "Participan un metal y un no metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Fíjate en si está formado por átomos de un mismo elemento o de elementos distintos.",
-                "Contiene Calcio (Ca) y Cloro (Cl), dos elementos químicos diferentes.",
-                "Al estar formado por dos elementos distintos, es un compuesto químico."
+                "Está formado por dos elementos distintos: calcio y cloro.",
+                "Dos o más elementos distintos forman un compuesto químico."
               ],
               bondType: "Enlace iónico",
               bondHints: [
-                "Se forma entre un metal que cede electrones (catión) y un no metal que los capta (anión).",
-                "La atracción eléctrica entre iones Ca²⁺ y Cl⁻ da lugar al enlace iónico.",
-                "La respuesta correcta es Enlace iónico."
+                "Se produce entre un metal que cede electrones y un no metal que los capta.",
+                "La atracción eléctrica entre iones de distinto signo es el enlace iónico."
               ],
               structure: "Cristales iónicos",
               structureHints: [
-                "Los iones positivos y negativos se ordenan formando una red tridimensional gigante.",
-                "No existen moléculas aisladas de CaCl₂, sino redes ordenadas llamadas cristales.",
-                "Forma cristales iónicos."
+                "Los iones Ca²⁺ y Cl⁻ se ordenan en una red tridimensional.",
+                "Los compuestos iónicos forman cristales iónicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "Separar los iones de una red cristalina requiere bastante energía térmica.",
-                "Recuerda la escala: Muy altas (cristales covalentes), Altas (iónicos y metales), Bajas (moléculas).",
-                "Los compuestos iónicos tienen temperaturas de fusión altas."
+                "Romper la red iónica exige bastante energía térmica.",
+                "Los cristales iónicos tienen temperaturas de fusión altas."
               ],
               solubility: "Solubles en agua",
               solubilityHints: [
-                "Las moléculas de agua rodean y separan fácilmente los iones de la red.",
-                "Como la sal común (NaCl), los compuestos iónicos suelen disolverse bien en agua.",
-                "Son solubles en agua."
+                "El agua separa fácilmente los iones de la red.",
+                "Los compuestos iónicos son solubles en agua."
               ],
               conductivity: "Conducen solo fundidos o disueltos",
               conductivityHints: [
-                "En estado sólido los iones están fijos en la red y no pueden moverse.",
-                "Cuando se disuelven en agua o se funden, los iones quedan libres y conducen la corriente.",
+                "En sólido los iones están fijos; fundidos o disueltos pueden moverse.",
                 "Conducen solo fundidos o disueltos."
               ],
               hardness: "Duros y frágiles",
               hardnessHints: [
-                "Es difícil rayarlos por la fuerza del enlace, pero si se golpean se rompen en láminas.",
-                "Al desplazar una capa de iones, se enfrentan cargas del mismo signo y el cristal se fractura.",
+                "Cuesta rayarlos, pero al golpearlos se fracturan.",
                 "Son duros y frágiles."
               ]
             }
@@ -526,50 +533,42 @@
             quiz: {
               elementsType: "Metal + No metal",
               elementsHints: [
-                "El Sodio (Na⁺) es azul (Metal) y el Cloro (Cl⁻) es naranja (No metal).",
-                "El sodio es un metal alcalino que pierde 1 electrón y el cloro es un no metal que gana 1 electrón.",
-                "Participan Metal + No metal."
+                "Na⁺ procede de un metal (sodio) y Cl⁻ de un no metal (cloro).",
+                "Es una combinación de Metal + No metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Está formado por átomos de sodio y átomos de cloro.",
-                "Cuando hay dos o más elementos distintos unidos químicamente, hablamos de compuesto.",
+                "Combina dos elementos distintos: sodio y cloro.",
                 "Es un compuesto químico."
               ],
               bondType: "Enlace iónico",
               bondHints: [
-                "Un catión metálico (Na⁺) y un anión no metálico (Cl⁻) se atraen eléctricamente.",
-                "La transferencia de electrones de metal a no metal produce enlace iónico.",
+                "Transferencia de electrones de metal a no metal con atracción entre iones.",
                 "Es Enlace iónico."
               ],
               structure: "Cristales iónicos",
               structureHints: [
-                "Es la sal común: sus iones se agrupan en una red cúbica ordenada.",
-                "Los compuestos iónicos no forman moléculas, sino redes cristalinas.",
+                "Sus iones forman una red cristalina ordenada.",
                 "Forma cristales iónicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "La sal común no se derrite fácilmente en una sartén normal (funde a 801 ºC).",
-                "Los compuestos iónicos y metálicos tienen temperaturas de fusión altas.",
+                "La sal común funde a temperatura elevada (801 °C).",
                 "Sus temperaturas de fusión son altas."
               ],
               solubility: "Solubles en agua",
               solubilityHints: [
-                "Piensa en lo que ocurre cuando echas sal común en un vaso de agua.",
-                "El agua separa los iones Na⁺ y Cl⁻ con facilidad.",
-                "Son solubles en agua."
+                "Se disuelve fácilmente en agua.",
+                "Es soluble en agua."
               ],
               conductivity: "Conducen solo fundidos o disueltos",
               conductivityHints: [
-                "La sal seca en el salero no conduce la electricidad porque sus iones están fijos.",
-                "El agua con sal disuelta sí conduce la corriente porque los iones se mueven.",
+                "En sólido no conduce; en disolución acuosa o fundido sí.",
                 "Conducen solo fundidos o disueltos."
               ],
               hardness: "Duros y frágiles",
               hardnessHints: [
-                "Los granos de sal son duros, pero si los aplastas con una cuchara se rompen fácilmente.",
-                "Las repulsiones entre iones del mismo signo al golpear hacen que sean frágiles.",
+                "Cristal duro pero quebradizo al golpearlo.",
                 "Son duros y frágiles."
               ]
             }
@@ -582,162 +581,42 @@
             quiz: {
               elementsType: "Metal + No metal",
               elementsHints: [
-                "El Magnesio (Mg²⁺) es azul (Metal) y el Oxígeno (O²⁻) es naranja (No metal).",
-                "El magnesio cede 2 electrones y el oxígeno capta 2 electrones.",
+                "Magnesio (metal) y oxígeno (no metal).",
                 "Participan Metal + No metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Combina dos elementos diferentes: magnesio y oxígeno.",
-                "Toda sustancia formada por átomos de distinto tipo es un compuesto.",
+                "Está formado por magnesio y oxígeno, dos elementos diferentes.",
                 "Es un compuesto químico."
               ],
               bondType: "Enlace iónico",
               bondHints: [
-                "Atracción electrostática entre el catión Mg²⁺ y el anión O²⁻.",
-                "Unión entre metal y no metal mediante transferencia de electrones.",
+                "Atracción entre cationes Mg²⁺ y aniones O²⁻.",
                 "Es Enlace iónico."
               ],
               structure: "Cristales iónicos",
               structureHints: [
-                "Los iones Mg²⁺ y O²⁻ se empaquetan en una red cristalina sólida.",
-                "Forma redes tridimensionales ordenadas.",
+                "Forma una red tridimensional ordenada de iones.",
                 "Forma cristales iónicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "Se usa como material refractario en hornos porque aguanta mucho calor sin fundirse.",
-                "Los cristales iónicos tienen temperaturas de fusión altas.",
+                "Soporta temperaturas muy elevadas antes de fundir.",
                 "Sus temperaturas de fusión son altas."
               ],
               solubility: "Solubles en agua",
               solubilityHints: [
-                "En la clasificación general de 3º ESO, los compuestos iónicos se estudian como solubles en agua.",
-                "El agua interactúa con los iones de la red.",
-                "Se clasifican como solubles en agua."
-              ],
-              conductivity: "Conducen solo fundidos o disueltos",
-              conductivityHints: [
-                "En sólido no tiene cargas libres que puedan desplazarse.",
-                "Al fundirse o disolverse los iones adquieren movilidad.",
-                "Conducen solo fundidos o disueltos."
-              ],
-              hardness: "Duros y frágiles",
-              hardnessHints: [
-                "Resiste bien el rayado (duro), pero se rompe ante un impacto seco (frágil).",
-                "Propiedad típica de los cristales iónicos.",
-                "Son duros y frágiles."
-              ]
-            }
-          },
-          {
-            name: "Trifluoruro de aluminio",
-            formula: "AlF₃",
-            requirements: { "Al³⁺": 1, "F⁻": 3 },
-            itemTypes: { "Al³⁺": "metal", "F⁻": "nonmetal" },
-            quiz: {
-              elementsType: "Metal + No metal",
-              elementsHints: [
-                "El Aluminio (Al³⁺) es azul (Metal) y el Flúor (F⁻) es naranja (No metal).",
-                "Cada átomo de aluminio cede 3 electrones, que captan 3 átomos de flúor.",
-                "Participan Metal + No metal."
-              ],
-              matterClass: "Compuesto químico",
-              matterHints: [
-                "Está constituido por dos elementos diferentes: aluminio y flúor.",
-                "No es una sustancia simple porque hay más de un tipo de átomo.",
-                "Es un compuesto químico."
-              ],
-              bondType: "Enlace iónico",
-              bondHints: [
-                "Se unen cationes metálicos Al³⁺ con aniones no metálicos F⁻.",
-                "Es un enlace por transferencia de electrones entre metal y no metal.",
-                "Es Enlace iónico."
-              ],
-              structure: "Cristales iónicos",
-              structureHints: [
-                "Por cada catión Al³⁺ hay tres aniones F⁻ ordenados en una red cristalina.",
-                "Los compuestos iónicos forman redes gigantes, no moléculas.",
-                "Forma cristales iónicos."
-              ],
-              meltingPoint: "Altas",
-              meltingHints: [
-                "Las fuerzas eléctricas entre Al³⁺ y F⁻ son intensas.",
-                "Requiere temperaturas elevadas para romper la red sólida.",
-                "Sus temperaturas de fusión son altas."
-              ],
-              solubility: "Solubles en agua",
-              solubilityHints: [
-                "En 3º ESO asociamos los compuestos iónicos con la solubilidad en agua.",
-                "El agua es capaz de solvatar los iones.",
+                "En 3.º ESO se clasifica dentro de las redes iónicas solubles en agua.",
                 "Son solubles en agua."
               ],
               conductivity: "Conducen solo fundidos o disueltos",
               conductivityHints: [
-                "Sólido actúa como aislante porque los iones no se mueven.",
-                "Fundido o en disolución acuosa permite el paso de la corriente eléctrica.",
+                "Aislante en sólido; conductor fundido o disuelto.",
                 "Conducen solo fundidos o disueltos."
               ],
               hardness: "Duros y frágiles",
               hardnessHints: [
-                "Como todo cristal iónico, es duro al rayado pero quebradizo al golpearlo.",
-                "Propiedad característica de las redes iónicas.",
-                "Son duros y frágiles."
-              ]
-            }
-          },
-          {
-            name: "Sulfuro de disodio",
-            formula: "Na₂S",
-            requirements: { "Na⁺": 2, "S²⁻": 1 },
-            itemTypes: { "Na⁺": "metal", "S²⁻": "nonmetal" },
-            quiz: {
-              elementsType: "Metal + No metal",
-              elementsHints: [
-                "El Sodio (Na⁺) es azul (Metal) y el Azufre (S²⁻) es naranja (No metal).",
-                "Dos átomos de sodio ceden 1 electrón cada uno al átomo de azufre.",
-                "Participan Metal + No metal."
-              ],
-              matterClass: "Compuesto químico",
-              matterHints: [
-                "Está formado por sodio y azufre, dos elementos distintos.",
-                "Al combinar elementos diferentes se obtiene un compuesto.",
-                "Es un compuesto químico."
-              ],
-              bondType: "Enlace iónico",
-              bondHints: [
-                "Interacción eléctrica entre cationes Na⁺ y aniones S²⁻.",
-                "Unión característica entre un metal y un no metal.",
-                "Es Enlace iónico."
-              ],
-              structure: "Cristales iónicos",
-              structureHints: [
-                "Los iones Na⁺ y S²⁻ se distribuyen ordenadamente en una red cristalina.",
-                "No forma moléculas individuales.",
-                "Forma cristales iónicos."
-              ],
-              meltingPoint: "Altas",
-              meltingHints: [
-                "La atracción entre cargas opuestas mantiene unidos los iones hasta altas temperaturas.",
-                "Los compuestos iónicos tienen puntos de fusión altos.",
-                "Sus temperaturas de fusión son altas."
-              ],
-              solubility: "Solubles en agua",
-              solubilityHints: [
-                "Se disuelve en agua liberando iones Na⁺ y S²⁻.",
-                "Propiedad general de los compuestos iónicos.",
-                "Son solubles en agua."
-              ],
-              conductivity: "Conducen solo fundidos o disueltos",
-              conductivityHints: [
-                "En sólido no conduce la corriente eléctrica.",
-                "Disuelto en agua o fundido sí conduce gracias al movimiento de iones.",
-                "Conducen solo fundidos o disueltos."
-              ],
-              hardness: "Duros y frágiles",
-              hardnessHints: [
-                "Es un sólido duro pero quebradizo si recibe un golpe.",
-                "Propiedad típica de los cristales iónicos.",
+                "Duro al rayado pero frágil ante impactos.",
                 "Son duros y frágiles."
               ]
             }
@@ -746,7 +625,7 @@
       },
       {
         id: 2,
-        name: "MUNDO 2: EL VALLE COVALENTE",
+        name: "MUNDO 2: VALLE COVALENTE",
         skyTop: "#f97316",
         skyBottom: "#fed7aa",
         groundColor: "#475569",
@@ -783,387 +662,139 @@
             quiz: {
               elementsType: "No metal + No metal",
               elementsHints: [
-                "Tanto el Carbono (C) como el Oxígeno (O) tienen ficha de color naranja.",
-                "Ambos son elementos no metálicos que tienden a compartir electrones.",
+                "Tanto el carbono (C) como el oxígeno (O) son no metales.",
                 "Participan No metal + No metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Está formado por átomos de carbono y átomos de oxígeno.",
-                "Al haber dos elementos distintos unidos, es un compuesto.",
+                "Combina carbono y oxígeno, dos elementos distintos.",
                 "Es un compuesto químico."
               ],
               bondType: "Enlace covalente",
               bondHints: [
-                "Cuando se unen dos no metales, ninguno cede electrones: los comparten.",
-                "La compartición de pares de electrones se llama enlace covalente.",
+                "Los átomos no metálicos comparten electrones.",
                 "Es Enlace covalente."
               ],
               structure: "Moléculas",
               structureHints: [
-                "Cada átomo de carbono se une a solo dos átomos de oxígeno formando unidades independientes.",
-                "A temperatura ambiente es un gas formado por agrupaciones pequeñas llamadas moléculas.",
+                "Forma unidades discretas de 1 átomo de C y 2 de O.",
                 "Forma moléculas."
               ],
               meltingPoint: "Bajas",
               meltingHints: [
-                "Las fuerzas entre una molécula de CO₂ y otra son muy débiles, por eso es un gas a temperatura ambiente.",
-                "Las sustancias moleculares tienen puntos de fusión y ebullición bajos.",
+                "Las fuerzas entre moléculas son débiles; es un gas a temperatura ambiente.",
                 "Sus temperaturas de fusión son bajas."
               ],
               solubility: "No se estudia en este curso",
               solubilityHints: [
-                "Recuerda la norma del curso: en las sustancias moleculares covalentes la solubilidad depende de si son polares o apolares.",
-                "En 3º ESO indicamos que la solubilidad de las moléculas no se estudia en este curso.",
+                "En sustancias moleculares covalentes la solubilidad no se estudia en 3.º ESO.",
                 "Selecciona: No se estudia en este curso."
               ],
               conductivity: "No conducen (aislantes)",
               conductivityHints: [
-                "Las moléculas son neutras y sus electrones están compartidos y sujetos.",
-                "No hay cargas libres que puedan transportar la electricidad.",
+                "No tiene iones ni electrones libres.",
                 "No conducen (aislantes)."
               ],
               hardness: "Blandos o gases a temperatura ambiente",
               hardnessHints: [
-                "El CO₂ es el gas que expulsamos al respirar (o hielo seco blando cuando se congela).",
-                "Las sustancias moleculares tienen fuerzas intermoleculares débiles.",
+                "Es un gas a temperatura ambiente.",
                 "Son blandos o gases a temperatura ambiente."
               ]
             }
           },
           {
-            name: "Óxido de dihidrógeno (Agua)",
+            name: "Óxido de dihidrógeno (agua)",
             formula: "H₂O",
             requirements: { "H": 2, "O": 1 },
             itemTypes: { "H": "nonmetal", "O": "nonmetal" },
             quiz: {
               elementsType: "No metal + No metal",
               elementsHints: [
-                "El Hidrógeno (H) y el Oxígeno (O) son ambos elementos no metálicos (naranja).",
-                "Ninguno es un metal; ambos comparten electrones para completar su capa.",
+                "Hidrógeno (H) y oxígeno (O) son no metales.",
                 "Participan No metal + No metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Está formada por dos elementos diferentes: hidrógeno y oxígeno.",
-                "Una sustancia pura formada por elementos distintos es un compuesto.",
+                "Está formada por dos elementos distintos: hidrógeno y oxígeno.",
                 "Es un compuesto químico."
               ],
               bondType: "Enlace covalente",
               bondHints: [
-                "El oxígeno comparte un par de electrones con cada átomo de hidrógeno.",
-                "Unión entre no metales por compartición de electrones.",
+                "Compartición de electrones entre átomos no metálicos.",
                 "Es Enlace covalente."
               ],
               structure: "Moléculas",
               structureHints: [
-                "Cada unidad está formada exactamente por 2 átomos de H y 1 de O.",
-                "Son agrupaciones independientes de pocos átomos llamadas moléculas.",
+                "Cada unidad está formada por moléculas de H₂O.",
                 "Forma moléculas."
               ],
               meltingPoint: "Bajas",
               meltingHints: [
-                "El agua funde a 0 ºC, una temperatura baja comparada con metales o sales.",
-                "Las sustancias moleculares tienen temperaturas de fusión bajas.",
+                "El hielo funde a 0 °C.",
                 "Sus temperaturas de fusión son bajas."
               ],
               solubility: "No se estudia en este curso",
               solubilityHints: [
-                "Para las sustancias moleculares covalentes seguimos la indicación especial de 3º ESO.",
-                "La solubilidad de las moléculas depende de su polaridad y no se estudia en este nivel.",
+                "En 3.º ESO la solubilidad de las sustancias moleculares no se estudia.",
                 "Selecciona: No se estudia en este curso."
               ],
               conductivity: "No conducen (aislantes)",
               conductivityHints: [
-                "El agua pura (destilada, sin sales disueltas) no tiene iones libres.",
-                "Las moléculas covalentes no conducen la corriente eléctrica.",
+                "El agua pura no conduce la corriente eléctrica.",
                 "No conducen (aislantes)."
               ],
               hardness: "Blandos o gases a temperatura ambiente",
               hardnessHints: [
-                "A temperatura ambiente es líquida y en estado sólido (hielo) es relativamente blanda.",
-                "Las fuerzas entre moléculas son débiles.",
+                "Líquida a temperatura ambiente y hielo blando.",
                 "Son blandos o gases a temperatura ambiente."
               ]
             }
           },
           {
-            name: "Dioxígeno",
-            formula: "O₂",
-            requirements: { "O": 2 },
-            itemTypes: { "O": "nonmetal" },
-            quiz: {
-              elementsType: "No metal + No metal",
-              elementsHints: [
-                "Los dos átomos recogidos son de Oxígeno (O), de color naranja.",
-                "El oxígeno es un elemento no metálico.",
-                "Participan No metal + No metal."
-              ],
-              matterClass: "Sustancia simple",
-              matterHints: [
-                "¡Fíjate bien! Aunque hay dos átomos, ambos son del MISMO elemento (Oxígeno).",
-                "Cuando todos los átomos de una sustancia pertenecen al mismo elemento, es una sustancia simple.",
-                "Es una sustancia simple."
-              ],
-              bondType: "Enlace covalente",
-              bondHints: [
-                "Dos átomos de oxígeno comparten dos pares de electrones entre sí.",
-                "Los átomos no metálicos iguales se unen mediante enlace covalente.",
-                "Es Enlace covalente."
-              ],
-              structure: "Moléculas",
-              structureHints: [
-                "Cada pareja de átomos de oxígeno forma una molécula O₂ independiente.",
-                "El aire que respiramos contiene moléculas individuales de O₂.",
-                "Forma moléculas."
-              ],
-              meltingPoint: "Bajas",
-              meltingHints: [
-                "El oxígeno es un gas a temperatura ambiente (funde a -218 ºC).",
-                "Las sustancias moleculares tienen temperaturas de fusión bajas.",
-                "Sus temperaturas de fusión son bajas."
-              ],
-              solubility: "No se estudia en este curso",
-              solubilityHints: [
-                "Recuerda el criterio del curso para las sustancias moleculares covalentes.",
-                "No se estudia la solubilidad de las moléculas en este curso.",
-                "Selecciona: No se estudia en este curso."
-              ],
-              conductivity: "No conducen (aislantes)",
-              conductivityHints: [
-                "Las moléculas de O₂ son eléctricamente neutras y no tienen cargas libres.",
-                "Los gases y sustancias moleculares son aislantes.",
-                "No conducen (aislantes)."
-              ],
-              hardness: "Blandos o gases a temperatura ambiente",
-              hardnessHints: [
-                "El dioxígeno es un gas a temperatura ambiente.",
-                "Propiedad característica de las sustancias moleculares.",
-                "Son blandos o gases a temperatura ambiente."
-              ]
-            }
-          },
-          {
-            name: "Tricloruro de nitrógeno",
-            formula: "NCl₃",
-            requirements: { "N": 1, "Cl": 3 },
-            itemTypes: { "N": "nonmetal", "Cl": "nonmetal" },
-            quiz: {
-              elementsType: "No metal + No metal",
-              elementsHints: [
-                "El Nitrógeno (N) y el Cloro (Cl) son ambos elementos no metálicos (naranja).",
-                "Ambos necesitan electrones para completar su última capa, por lo que los comparten.",
-                "Participan No metal + No metal."
-              ],
-              matterClass: "Compuesto químico",
-              matterHints: [
-                "Está formado por átomos de nitrógeno y átomos de cloro.",
-                "Al combinar elementos químicos distintos, es un compuesto.",
-                "Es un compuesto químico."
-              ],
-              bondType: "Enlace covalente",
-              bondHints: [
-                "El nitrógeno comparte tres pares de electrones con tres átomos de cloro.",
-                "La unión entre no metales es un enlace covalente.",
-                "Es Enlace covalente."
-              ],
-              structure: "Moléculas",
-              structureHints: [
-                "Cada átomo de N queda unido a 3 átomos de Cl formando una molécula discreta.",
-                "No forma redes gigantes ni cristales.",
-                "Forma moléculas."
-              ],
-              meltingPoint: "Bajas",
-              meltingHints: [
-                "Es un líquido volátil a temperatura ambiente (funde a -40 ºC).",
-                "Las fuerzas entre moléculas son débiles.",
-                "Sus temperaturas de fusión son bajas."
-              ],
-              solubility: "No se estudia en este curso",
-              solubilityHints: [
-                "Para las moléculas covalentes aplicamos la regla acordada para 3º ESO.",
-                "En este curso no se estudia la solubilidad de las sustancias moleculares.",
-                "Selecciona: No se estudia en este curso."
-              ],
-              conductivity: "No conducen (aislantes)",
-              conductivityHints: [
-                "No posee iones ni electrones libres capaces de conducir la electricidad.",
-                "Las sustancias covalentes moleculares son aislantes.",
-                "No conducen (aislantes)."
-              ],
-              hardness: "Blandos o gases a temperatura ambiente",
-              hardnessHints: [
-                "A temperatura ambiente es un líquido (y en sólido es blando).",
-                "Las fuerzas intermoleculares débiles impiden que sea duro.",
-                "Son blandos o gases a temperatura ambiente."
-              ]
-            }
-          },
-          {
-            name: "Diamante (Red de carbono)",
-            formula: "C (red)",
-            requirements: { "C": 3 },
-            itemTypes: { "C": "nonmetal" },
-            quiz: {
-              elementsType: "No metal + No metal",
-              elementsHints: [
-                "Todos los átomos son de Carbono (C), un elemento no metálico (naranja).",
-                "Cada átomo de carbono se une covalentemente a otros cuatro átomos de carbono.",
-                "Participan No metal + No metal."
-              ],
-              matterClass: "Sustancia simple",
-              matterHints: [
-                "Está formado únicamente por átomos del mismo elemento: Carbono.",
-                "Toda sustancia constituida por un solo tipo de elemento es una sustancia simple.",
-                "Es una sustancia simple."
-              ],
-              bondType: "Enlace covalente",
-              bondHints: [
-                "Los átomos de carbono comparten sus 4 electrones de valencia con vecinos.",
-                "La compartición de electrones entre no metales es enlace covalente.",
-                "Es Enlace covalente."
-              ],
-              structure: "Cristales covalentes",
-              structureHints: [
-                "¡Cuidado! El diamante no forma moléculas pequeñas, sino una red gigante de millones de átomos unidos.",
-                "Cuando el enlace covalente se extiende en las 3 dimensiones forma cristales covalentes.",
-                "Forma cristales covalentes."
-              ],
-              meltingPoint: "Muy altas",
-              meltingHints: [
-                "Para fundir un diamante hay que romper millones de enlaces covalentes muy fuertes (más de 3500 ºC).",
-                "Los cristales covalentes tienen las temperaturas de fusión más altas de todas.",
-                "Sus temperaturas de fusión son muy altas."
-              ],
-              solubility: "Insolubles en agua",
-              solubilityHints: [
-                "Un diamante no se disuelve jamás en un vaso de agua.",
-                "El agua no puede romper la fortísima red covalente.",
-                "Son insolubles en agua."
-              ],
-              conductivity: "No conducen (aislantes)",
-              conductivityHints: [
-                "En el diamante los 4 electrones de cada carbono están fijos formando enlaces.",
-                "Al no haber electrones libres, no conduce la corriente eléctrica.",
-                "No conducen (aislantes)."
-              ],
-              hardness: "Muy duros",
-              hardnessHints: [
-                "El diamante es la sustancia natural más dura que existe (10 en la escala de Mohs).",
-                "La red tridimensional de enlaces covalentes lo hace extremadamente difícil de rayar.",
-                "Son muy duros."
-              ]
-            }
-          },
-          {
-            name: "Dióxido de silicio (Cuarzo)",
+            name: "Dióxido de silicio",
             formula: "SiO₂",
             requirements: { "Si": 1, "O": 2 },
             itemTypes: { "Si": "nonmetal", "O": "nonmetal" },
             quiz: {
               elementsType: "No metal + No metal",
               elementsHints: [
-                "Tanto el Silicio (Si) como el Oxígeno (O) tienen ficha naranja (no metales).",
-                "Comparten electrones formando una red sólida muy estable (el cuarzo y la arena).",
+                "Silicio (Si) y oxígeno (O) actúan como no metales compartiendo electrones.",
                 "Participan No metal + No metal."
               ],
               matterClass: "Compuesto químico",
               matterHints: [
-                "Está formado por dos elementos diferentes: silicio y oxígeno.",
-                "Al combinar elementos distintos se trata de un compuesto.",
+                "Está formado por silicio y oxígeno, dos elementos distintos.",
                 "Es un compuesto químico."
               ],
               bondType: "Enlace covalente",
               bondHints: [
-                "El silicio y el oxígeno comparten pares de electrones.",
-                "Unión entre elementos no metálicos por compartición.",
+                "Unión por compartición de electrones entre átomos no metálicos.",
                 "Es Enlace covalente."
               ],
               structure: "Cristales covalentes",
               structureHints: [
-                "A diferencia del CO₂ (que es un gas), el SiO₂ forma una red gigante sólida como el diamante.",
-                "El cuarzo es el ejemplo clásico de cristal covalente compuesto.",
+                "Forma una red gigante tridimensional sólida (como el cuarzo).",
                 "Forma cristales covalentes."
               ],
               meltingPoint: "Muy altas",
               meltingHints: [
-                "El cuarzo necesita más de 1700 ºC para fundirse y fabricar vidrio.",
                 "Los cristales covalentes tienen temperaturas de fusión muy altas.",
                 "Sus temperaturas de fusión son muy altas."
               ],
               solubility: "Insolubles en agua",
               solubilityHints: [
-                "Piensa en los granos de arena de la playa (cuarzo): no se disuelven en el mar.",
-                "Los cristales covalentes son insolubles en agua.",
+                "El cuarzo no se disuelve en agua.",
                 "Son insolubles en agua."
               ],
               conductivity: "No conducen (aislantes)",
               conductivityHints: [
-                "Todos los electrones están sujetos en los enlaces covalentes.",
-                "No conduce la electricidad ni sólido ni fundido.",
+                "Los electrones están fijos en enlaces covalentes.",
                 "No conducen (aislantes)."
               ],
               hardness: "Muy duros",
               hardnessHints: [
-                "El cuarzo raya fácilmente al acero y al vidrio.",
-                "Los cristales covalentes son muy duros.",
+                "Las redes covalentes tridimensionales son muy duras.",
                 "Son muy duros."
-              ]
-            }
-          },
-          {
-            name: "Neón (Gas noble)",
-            formula: "Ne",
-            requirements: { "Ne": 1 },
-            itemTypes: { "Ne": "noble" },
-            quiz: {
-              elementsType: "Gas noble",
-              elementsHints: [
-                "La ficha del Neón (Ne) es de color verde.",
-                "Pertenece al grupo 18 de la Tabla Periódica (Gases Nobles).",
-                "Es un Gas noble."
-              ],
-              matterClass: "Sustancia simple",
-              matterHints: [
-                "Está formada exclusivamente por átomos de un único elemento: Neón.",
-                "No está combinado con ningún otro elemento.",
-                "Es una sustancia simple."
-              ],
-              bondType: "Sin enlace (átomos aislados)",
-              bondHints: [
-                "Los gases nobles ya tienen su última capa de electrones completa (8 electrones).",
-                "Al ser estables por sí mismos, no necesitan unirse a otros átomos.",
-                "Sin enlace (átomos aislados)."
-              ],
-              structure: "Átomos aislados",
-              structureHints: [
-                "Como no forman enlaces, los átomos van sueltos de uno en uno.",
-                "No forman ni moléculas ni cristales.",
-                "Forma átomos aislados."
-              ],
-              meltingPoint: "Muy bajas",
-              meltingHints: [
-                "Al no existir enlaces entre átomos, basta un mínimo de calor para que estén en estado gas (-248 ºC).",
-                "Los gases nobles tienen las temperaturas de fusión más bajas de todas.",
-                "Sus temperaturas de fusión son muy bajas."
-              ],
-              solubility: "No se estudia en este curso",
-              solubilityHints: [
-                "Al igual que en las sustancias moleculares, la solubilidad de los gases nobles no se estudia en 3º ESO.",
-                "Selecciona la opción correspondiente a los contenidos no estudiados.",
-                "Selecciona: No se estudia en este curso."
-              ],
-              conductivity: "No conducen (aislantes)",
-              conductivityHints: [
-                "En condiciones normales los átomos neutros de neón no conducen la corriente.",
-                "Los gases nobles son aislantes eléctricos.",
-                "No conducen (aislantes)."
-              ],
-              hardness: "Blandos o gases a temperatura ambiente",
-              hardnessHints: [
-                "Como su propio nombre indica, es un gas a temperatura ambiente.",
-                "No forma sólidos duros.",
-                "Son blandos o gases a temperatura ambiente."
               ]
             }
           }
@@ -1171,7 +802,7 @@
       },
       {
         id: 3,
-        name: "MUNDO 3: LA FORTALEZA METÁLICA",
+        name: "MUNDO 3: FORTALEZA METÁLICA",
         skyTop: "#1e293b",
         skyBottom: "#475569",
         groundColor: "#334155",
@@ -1191,224 +822,155 @@
           { label: "e⁻",   base: "e",  type: "electron" },
           { label: "Mg²⁺", base: "Mg", type: "metal" },
           { label: "e⁻",   base: "e",  type: "electron" },
-          { label: "Cu²⁺", base: "Cu", type: "metal" },
+          { label: "e⁻",   base: "e",  type: "electron" },
+          { label: "Al³⁺", base: "Al", type: "metal" },
           { label: "e⁻",   base: "e",  type: "electron" },
           { label: "e⁻",   base: "e",  type: "electron" },
           { label: "C",    base: "C",  type: "nonmetal" },
-          { label: "Al³⁺", base: "Al", type: "metal" },
-          { label: "e⁻",   base: "e",  type: "electron" },
+          { label: "Mg²⁺", base: "Mg", type: "metal" },
           { label: "e⁻",   base: "e",  type: "electron" }
         ],
         substances: [
           {
-            name: "Sodio metálico",
-            formula: "Na (s)",
-            requirements: { "Na⁺": 2, "e⁻": 2 },
-            itemTypes: { "Na⁺": "metal", "e⁻": "electron" },
-            quiz: {
-              elementsType: "Solo Metal (cationes + mar de electrones)",
-              elementsHints: [
-                "Has recogido cationes metálicos Na⁺ (azul) y sus electrones de valencia libres e⁻ (amarillo).",
-                "En un metal solo participan átomos metálicos que ceden sus electrones de valencia a una nube común.",
-                "Participa Solo Metal (cationes + mar de electrones)."
-              ],
-              matterClass: "Sustancia simple",
-              matterHints: [
-                "Todos los átomos de la red pertenecen al mismo elemento químico: Sodio.",
-                "Una sustancia pura formada por un solo elemento es una sustancia simple.",
-                "Es una sustancia simple."
-              ],
-              bondType: "Enlace metálico",
-              bondHints: [
-                "Los cationes Na⁺ quedan unidos por la atracción con la nube de electrones libres que los rodea.",
-                "Este modelo del 'mar de electrones' corresponde al enlace metálico.",
-                "Es Enlace metálico."
-              ],
-              structure: "Cristales metálicos",
-              structureHints: [
-                "Los cationes metálicos se ordenan formando redes compactas llamadas cristales metálicos.",
-                "No forman moléculas individuales.",
-                "Forma cristales metálicos."
-              ],
-              meltingPoint: "Altas",
-              meltingHints: [
-                "En general, los metales son sólidos a temperatura ambiente con puntos de fusión altos (excepto el mercurio).",
-                "En nuestra escala de 3º ESO los metales tienen temperaturas de fusión altas.",
-                "Sus temperaturas de fusión son altas."
-              ],
-              solubility: "Insolubles en agua",
-              solubilityHints: [
-                "Los metales no se disuelven en agua como la sal (el sodio reacciona químicamente, pero los metales en general son insolubles).",
-                "Una barra de metal no se disuelve en agua.",
-                "Son insolubles en agua."
-              ],
-              conductivity: "Excelentes conductores eléctricos y térmicos en sólido",
-              conductivityHints: [
-                "Los electrones del 'mar de electrones' se mueven libremente por todo el metal.",
-                "Gracias a esos electrones libres conducen muy bien el calor y la electricidad incluso en estado sólido.",
-                "Son excelentes conductores eléctricos y térmicos en sólido."
-              ],
-              hardness: "Duros pero maleables y dúctiles",
-              hardnessHints: [
-                "Al golpear un metal, las capas de cationes se deslizan sin romperse gracias a la nube de electrones.",
-                "Por eso se pueden estirar en hilos (dúctiles) o láminas (maleables) sin fracturarse.",
-                "Son duros pero maleables y dúctiles."
-              ]
-            }
-          },
-          {
-            name: "Magnesio metálico",
+            name: "Magnesio metálico (2 e⁻ de valencia)",
             formula: "Mg (s)",
-            requirements: { "Mg²⁺": 2, "e⁻": 4 },
+            requirements: { "Mg²⁺": 1, "e⁻": 2 },
             itemTypes: { "Mg²⁺": "metal", "e⁻": "electron" },
             quiz: {
               elementsType: "Solo Metal (cationes + mar de electrones)",
               elementsHints: [
-                "Cada átomo de magnesio tiene 2 electrones de valencia: 2 cationes Mg²⁺ aportan 4 e⁻.",
-                "Solo intervienen átomos metálicos y sus electrones de valencia.",
-                "Participa Solo Metal (cationes + mar de electrones)."
+                "Solo participa el metal magnesio con su catión Mg²⁺ y sus 2 electrones de valencia.",
+                "Es Solo Metal (cationes + mar de electrones)."
               ],
               matterClass: "Sustancia simple",
               matterHints: [
-                "Está formada exclusivamente por átomos de magnesio.",
-                "No hay ningún otro elemento químico distinto.",
+                "Todos los átomos pertenecen al mismo elemento: magnesio.",
                 "Es una sustancia simple."
               ],
               bondType: "Enlace metálico",
               bondHints: [
-                "La red de cationes Mg²⁺ se mantiene unida por el mar de electrones libres.",
-                "Es la unión típica entre átomos de un metal.",
+                "Cationes metálicos rodeados por una nube de electrones libres.",
                 "Es Enlace metálico."
               ],
               structure: "Cristales metálicos",
               structureHints: [
-                "Los cationes Mg²⁺ forman una red cristalina metálica compacta.",
-                "Propiedad estructural de todos los metales sólidos.",
+                "Red compacta de cationes metálicos.",
                 "Forma cristales metálicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "El magnesio funde a 650 ºC, una temperatura alta.",
-                "Los enlaces metálicos mantienen unidos los átomos con fuerza.",
+                "Los metales suelen tener temperaturas de fusión altas.",
                 "Sus temperaturas de fusión son altas."
               ],
               solubility: "Insolubles en agua",
               solubilityHints: [
-                "Los metales no se disuelven en agua.",
-                "Propiedad característica de las redes metálicas.",
+                "Un bloque metálico no se disuelve en agua.",
                 "Son insolubles en agua."
               ],
               conductivity: "Excelentes conductores eléctricos y térmicos en sólido",
               conductivityHints: [
-                "Los electrones deslocalizados transportan fácilmente la carga eléctrica y la energía térmica.",
-                "Conducen en estado sólido sin necesidad de fundirse.",
+                "Los electrones libres conducen calor y electricidad en sólido.",
                 "Son excelentes conductores eléctricos y térmicos en sólido."
               ],
               hardness: "Duros pero maleables y dúctiles",
               hardnessHints: [
-                "No son frágiles como los cristales iónicos: al golpearlos se deforman sin romperse.",
-                "Pueden formar láminas y alambres.",
+                "Pueden deformarse en láminas o hilos sin romperse.",
                 "Son duros pero maleables y dúctiles."
               ]
             }
           },
           {
-            name: "Aluminio metálico",
+            name: "Aluminio metálico (3 e⁻ de valencia)",
             formula: "Al (s)",
             requirements: { "Al³⁺": 1, "e⁻": 3 },
             itemTypes: { "Al³⁺": "metal", "e⁻": "electron" },
             quiz: {
               elementsType: "Solo Metal (cationes + mar de electrones)",
               elementsHints: [
-                "El aluminio tiene 3 electrones de valencia (Al³⁺ + 3 e⁻).",
-                "Participan únicamente átomos metálicos.",
-                "Participa Solo Metal (cationes + mar de electrones)."
+                "Solo participa aluminio (Al³⁺ + 3 electrones de valencia).",
+                "Es Solo Metal (cationes + mar de electrones)."
               ],
               matterClass: "Sustancia simple",
               matterHints: [
-                "Está formado únicamente por átomos de aluminio.",
-                "Al tener un solo tipo de elemento químico, es una sustancia simple.",
+                "Constituido únicamente por átomos de aluminio.",
                 "Es una sustancia simple."
               ],
               bondType: "Enlace metálico",
               bondHints: [
-                "Cationes Al³⁺ inmersos en una nube de electrones de valencia móviles.",
-                "Unión entre átomos metálicos.",
+                "Enlace típico de los metales mediante nube de electrones.",
                 "Es Enlace metálico."
               ],
               structure: "Cristales metálicos",
               structureHints: [
-                "Los cationes Al³⁺ se ordenan en una red tridimensional metálica.",
+                "Red tridimensional metálica.",
                 "Forma cristales metálicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "El aluminio funde a 660 ºC.",
-                "Los metales tienen temperaturas de fusión altas.",
+                "El aluminio tiene punto de fusión alto.",
                 "Sus temperaturas de fusión son altas."
               ],
               solubility: "Insolubles en agua",
               solubilityHints: [
-                "Piensa en una lata o papel de aluminio en contacto con el agua: no se disuelve.",
+                "Insoluble en agua.",
                 "Son insolubles en agua."
               ],
               conductivity: "Excelentes conductores eléctricos y térmicos en sólido",
               conductivityHints: [
-                "Por eso se fabrican sartenes y cables eléctricos de alta tensión con aluminio.",
+                "Conduce muy bien electricidad y calor en sólido.",
                 "Son excelentes conductores eléctricos y térmicos en sólido."
               ],
               hardness: "Duros pero maleables y dúctiles",
               hardnessHints: [
-                "El papel de aluminio demuestra lo fácilmente que se puede estirar en láminas finas.",
+                "Maleable y dúctil.",
                 "Son duros pero maleables y dúctiles."
               ]
             }
           },
           {
-            name: "Cobre metálico",
-            formula: "Cu (s)",
-            requirements: { "Cu²⁺": 2, "e⁻": 4 },
-            itemTypes: { "Cu²⁺": "metal", "e⁻": "electron" },
+            name: "Sodio metálico (1 e⁻ de valencia)",
+            formula: "Na (s)",
+            requirements: { "Na⁺": 1, "e⁻": 1 },
+            itemTypes: { "Na⁺": "metal", "e⁻": "electron" },
             quiz: {
               elementsType: "Solo Metal (cationes + mar de electrones)",
               elementsHints: [
-                "Cada ion Cu²⁺ aporta 2 electrones de valencia a la nube electrónica (2 Cu²⁺ + 4 e⁻).",
-                "Participan solo átomos de un metal.",
-                "Participa Solo Metal (cationes + mar de electrones)."
+                "Solo participa sodio (Na⁺ + 1 electrón de valencia).",
+                "Es Solo Metal (cationes + mar de electrones)."
               ],
               matterClass: "Sustancia simple",
               matterHints: [
-                "Está compuesto exclusivamente por átomos de cobre.",
+                "Formado por un único elemento químico: sodio.",
                 "Es una sustancia simple."
               ],
               bondType: "Enlace metálico",
               bondHints: [
-                "Cationes Cu²⁺ unidos por un mar de electrones deslocalizados.",
+                "Atracción entre cationes metálicos y electrones libres.",
                 "Es Enlace metálico."
               ],
               structure: "Cristales metálicos",
               structureHints: [
-                "Red ordenada de cationes de cobre rodeada de electrones móviles.",
+                "Red cristalina metálica.",
                 "Forma cristales metálicos."
               ],
               meltingPoint: "Altas",
               meltingHints: [
-                "El cobre funde a más de 1080 ºC.",
+                "En nuestra escala de 3.º ESO, los metales tienen fusión alta.",
                 "Sus temperaturas de fusión son altas."
               ],
               solubility: "Insolubles en agua",
               solubilityHints: [
-                "Las tuberías de cobre transportan agua sin disolverse.",
+                "No se disuelve como una sal.",
                 "Son insolubles en agua."
               ],
               conductivity: "Excelentes conductores eléctricos y térmicos en sólido",
               conductivityHints: [
-                "El cobre es el metal más usado en los cables eléctricos de nuestras casas.",
+                "Los electrones móviles permiten la conductividad.",
                 "Son excelentes conductores eléctricos y térmicos en sólido."
               ],
               hardness: "Duros pero maleables y dúctiles",
               hardnessHints: [
-                "Se estira en hilos muy finos (cables) sin romperse.",
+                "Dúctil y maleable.",
                 "Son duros pero maleables y dúctiles."
               ]
             }
@@ -1419,101 +981,113 @@
 
     /**
      * ============================================================================
-     * 2. MOTOR DE AUDIO RETRO SINTETIZADO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+     * 2. MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API)
      * ============================================================================
      */
-    const SoundFX = {
-      ctx: null,
-      muted: false,
-      init() {
-        if (!this.ctx) {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          if (AudioContext) this.ctx = new AudioContext();
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+        } catch (err) {
+          // Ignorar errores de audio en entornos restringidos
         }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume();
-        }
-      },
-      playTone(freq, type, duration, delay = 0, gainVal = 0.12) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(this.ctx.currentTime + delay);
-        osc.stop(this.ctx.currentTime + delay + duration);
-      },
-      jump() {
-        this.playTone(260, "square", 0.08, 0, 0.09);
-        this.playTone(420, "square", 0.12, 0.06, 0.09);
-      },
-      bumpBlock() {
-        this.playTone(180, "triangle", 0.1, 0, 0.15);
-        this.playTone(520, "square", 0.14, 0.05, 0.1);
-      },
-      breakBrick() {
-        this.playTone(150, "sawtooth", 0.08, 0, 0.16);
-        this.playTone(95, "square", 0.12, 0.05, 0.16);
-      },
-      powerUp() {
-        const notes = [330, 440, 554, 659, 880];
-        notes.forEach((n, i) => this.playTone(n, "square", 0.09, i * 0.06, 0.11));
-      },
-      fireball() {
-        this.playTone(760, "sawtooth", 0.06, 0, 0.09);
-        this.playTone(380, "square", 0.08, 0.04, 0.08);
-      },
-      collectGood() {
-        this.playTone(587, "square", 0.08, 0, 0.1);
-        this.playTone(880, "square", 0.16, 0.07, 0.1);
-      },
-      collectBonus() {
-        this.playTone(523, "triangle", 0.08, 0, 0.1);
-        this.playTone(659, "triangle", 0.1, 0.06, 0.1);
-      },
-      oneUp() {
-        const notes = [330, 392, 659, 523, 587, 784];
-        notes.forEach((n, i) => this.playTone(n, "square", 0.1, i * 0.07, 0.11));
-      },
-      stompEnemy() {
-        this.playTone(300, "sawtooth", 0.07, 0, 0.12);
-        this.playTone(150, "square", 0.12, 0.05, 0.12);
-      },
-      hurt() {
-        this.playTone(320, "sawtooth", 0.15, 0, 0.14);
-        this.playTone(220, "sawtooth", 0.18, 0.12, 0.14);
-        this.playTone(140, "sawtooth", 0.25, 0.25, 0.14);
-      },
-      quizRight() {
-        this.playTone(523, "sine", 0.1, 0, 0.14);
-        this.playTone(659, "sine", 0.1, 0.08, 0.14);
-        this.playTone(784, "sine", 0.2, 0.16, 0.14);
-      },
-      quizWrong() {
-        this.playTone(210, "triangle", 0.22, 0, 0.12);
-      },
-      victory() {
-        const notes = [523, 659, 784, 1046, 784, 1046];
-        notes.forEach((n, i) => this.playTone(n, "square", 0.15, i * 0.11, 0.12));
       }
-    };
+
+      function playTone(freq, type = "square", duration = 0.1, delay = 0, gainVal = 0.08) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (err) {
+          // Ignorar errores puntuales de oscilador
+        }
+      }
+
+      return {
+        init: ensureCtx,
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        jump() {
+          playTone(300, "square", 0.08, 0, 0.07);
+          playTone(460, "square", 0.1, 0.05, 0.07);
+        },
+        bumpBlock() {
+          playTone(210, "triangle", 0.09, 0, 0.1);
+        },
+        breakBrick() {
+          playTone(150, "sawtooth", 0.09, 0, 0.11);
+          playTone(95, "square", 0.11, 0.05, 0.1);
+        },
+        powerUp() {
+          [392, 494, 587, 784].forEach((n, i) => playTone(n, "square", 0.09, i * 0.06, 0.08));
+        },
+        fireball() {
+          playTone(720, "sawtooth", 0.07, 0, 0.07);
+        },
+        collectGood() {
+          playTone(587, "square", 0.08, 0, 0.08);
+          playTone(880, "square", 0.14, 0.06, 0.08);
+        },
+        collectBonus() {
+          playTone(523, "triangle", 0.09, 0, 0.08);
+        },
+        oneUp() {
+          [330, 392, 659, 523, 587, 784].forEach((n, i) => playTone(n, "square", 0.09, i * 0.06, 0.08));
+        },
+        stompEnemy() {
+          playTone(280, "sawtooth", 0.08, 0, 0.09);
+        },
+        hurt() {
+          playTone(240, "sawtooth", 0.16, 0, 0.1);
+          playTone(150, "sawtooth", 0.2, 0.12, 0.1);
+        },
+        quizRight() {
+          playTone(523, "sine", 0.1, 0, 0.1);
+          playTone(784, "sine", 0.18, 0.09, 0.1);
+        },
+        quizWrong() {
+          playTone(200, "triangle", 0.2, 0, 0.1);
+        },
+        victory() {
+          [523, 659, 784, 1046].forEach((n, i) => playTone(n, "square", 0.13, i * 0.1, 0.09));
+        }
+      };
+    })();
 
     /**
      * ============================================================================
-     * 3. ESTADO GLOBAL DEL JUEGO Y EVALUACIÓN
+     * 3. ESTADO DEL JUEGO Y NIVEL
      * ============================================================================
      */
+    const LEVEL_WIDTH = 3800;
+    const GROUND_Y_OFFSET = 90;
+
     const state = {
       screen: "start", // start | playing | paused | quiz | continue | end
-      initials: "",
-      course: "",
-      mode: "Estándar", // "Estándar" | "Adaptado TEA/ACS"
+      initials: "A.B.C.",
+      course: "3.º ESO A",
+      mode: "Estándar 3.º ESO",
       speedPreset: SPEED_CONFIG.defaultPreset,
       score: 0,
       lives: 3,
@@ -1526,6 +1100,8 @@
       quizWrongAttempts: 0,
       currentSubstance: null,
       inventory: {},
+      checkpointReached: false,
+      checkpointInventory: {},
       cameraX: 0,
       lastSafePos: { x: 80, y: 200 },
       floatingTexts: [],
@@ -1533,29 +1109,6 @@
       fireballs: []
     };
 
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const keys = { left: false, right: false, jump: false, sprint: false };
-    let lastFrameTime = performance.now();
-
-    /**
-     * ============================================================================
-     * 4. GENERACIÓN DEL NIVEL DE PLATAFORMAS, LADRILLOS DESTRUCTIBLES Y POTENCIADORES
-     * ============================================================================
-     */
-    const LEVEL_WIDTH = 3800;
-    const GROUND_Y_OFFSET = 90;
-
-    let levelData = {
-      platforms: [],
-      questionBlocks: [],
-      enemies: [],
-      spawnedItems: [],
-      house: { x: 3560, y: 0, w: 130, h: 130 }
-    };
-
-    // powerState: "normal" (34x44) | "super" (40x56, rompe ladrillos y +12% salto) | "fire" (40x56 + disparo)
     const player = {
       x: 80,
       y: 200,
@@ -1565,21 +1118,91 @@
       vy: 0,
       grounded: false,
       facing: 1,
-      powerState: "normal",
+      powerState: "normal", // normal | super | fire
       invulnTimer: 0,
       fireCooldown: 0
     };
 
-    function setPlayerPower(newPower) {
-      const wasSmall = player.powerState === "normal";
-      player.powerState = newPower;
+    let levelData = {
+      platforms: [],
+      questionBlocks: [],
+      enemies: [],
+      spawnedItems: [],
+      house: { x: 3560, y: 200, w: 130, h: 130 }
+    };
 
-      if (newPower === "normal") {
+    const keys = { left: false, right: false, jump: false, sprint: false };
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function getGroundY() {
+      return Math.max(260, canvas.height - GROUND_Y_OFFSET);
+    }
+
+    function resizeCanvas() {
+      const wrap = document.getElementById("canvasWrap");
+      const prevGround = getGroundY();
+      canvas.width = Math.max(320, wrap.clientWidth || window.innerWidth || 800);
+      canvas.height = Math.max(340, wrap.clientHeight || window.innerHeight || 540);
+      const nextGround = getGroundY();
+
+      if (levelData.platforms && levelData.platforms.length > 0 && prevGround !== nextGround) {
+        const deltaY = nextGround - prevGround;
+        levelData.platforms.forEach(p => { p.y += deltaY; });
+        levelData.questionBlocks.forEach(qb => { qb.y += deltaY; });
+        levelData.enemies.forEach(en => { en.y += deltaY; });
+        levelData.spawnedItems.forEach(it => { it.y += deltaY; });
+        levelData.house.y += deltaY;
+        player.y += deltaY;
+        state.lastSafePos.y += deltaY;
+      }
+    }
+
+    function showToast(msg, duration = 2600) {
+      const toast = document.getElementById("toastMessage");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, duration);
+    }
+
+    function addFloatingText(x, y, text, color = "#fde047") {
+      state.floatingTexts.push({ x, y, text, color, life: 55 });
+    }
+
+    function spawnBrickDebris(brick) {
+      const colors = ["#c2410c", "#9a3412", "#fdba74", "#7c2d12"];
+      const offsets = [
+        { dx: 4, dy: 4, vx: -130, vy: -340 },
+        { dx: brick.w - 14, dy: 4, vx: 130, vy: -340 },
+        { dx: 4, dy: brick.h - 12, vx: -95, vy: -220 },
+        { dx: brick.w - 14, dy: brick.h - 12, vx: 95, vy: -220 }
+      ];
+      offsets.forEach((o, i) => {
+        state.brickParticles.push({
+          x: brick.x + o.dx,
+          y: brick.y + o.dy,
+          vx: o.vx,
+          vy: o.vy,
+          size: 10,
+          color: colors[i % colors.length],
+          life: 45
+        });
+      });
+    }
+
+    function setPlayerPower(nextPower) {
+      const prevPower = player.powerState;
+      player.powerState = nextPower;
+
+      if (nextPower === "normal") {
         player.w = 34;
         player.h = 44;
       } else {
-        if (wasSmall) {
-          player.y -= 12; // Elevar al pasar de Pequeño a Grande para no quedar incrustado
+        if (prevPower === "normal") {
+          player.y -= 12;
         }
         player.w = 40;
         player.h = 56;
@@ -1587,39 +1210,48 @@
       updateHUD();
     }
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    function getGroundY() {
-      return canvas.height - GROUND_Y_OFFSET;
-    }
-
-    function buildWorldLevel(worldIdx) {
-      const world = WORLDS_CONFIG[worldIdx];
+    function buildWorldLevel(worldIdx, options = {}) {
+      const { preserveInventory = false, keepPower = true } = options;
+      const world = WORLDS_CONFIG[worldIdx] || WORLDS_CONFIG[0];
       const groundY = getGroundY();
 
-      const randomSub = world.substances[Math.floor(Math.random() * world.substances.length)];
-      state.currentSubstance = randomSub;
-      state.inventory = {};
-      Object.keys(randomSub.requirements).forEach(k => {
-        state.inventory[k] = 0;
-      });
+      const canKeepMission = preserveInventory && state.currentSubstance && state.currentSubstance._worldId === world.id;
+      const chosenSub = canKeepMission
+        ? state.currentSubstance
+        : {
+            ...world.substances[Math.floor(Math.random() * world.substances.length)],
+            _worldId: world.id
+          };
 
-      // Resetear jugador manteniendo su potenciador si venía de superar un mundo anterior
-      setPlayerPower(player.powerState);
-      player.x = 80;
+      state.currentSubstance = chosenSub;
+      if (!canKeepMission) {
+        state.inventory = {};
+        Object.keys(chosenSub.requirements).forEach(k => {
+          state.inventory[k] = 0;
+        });
+        state.checkpointReached = false;
+        state.checkpointInventory = {};
+      } else if (state.checkpointReached) {
+        Object.keys(chosenSub.requirements).forEach(k => {
+          state.inventory[k] = Math.max(state.inventory[k] || 0, state.checkpointInventory[k] || 0);
+        });
+      }
+
+      if (!keepPower) {
+        setPlayerPower("normal");
+      } else {
+        setPlayerPower(player.powerState);
+      }
+
+      player.x = canKeepMission && state.checkpointReached ? LEVEL_WIDTH * 0.52 : 80;
       player.y = groundY - player.h - 10;
       player.vx = 0;
       player.vy = 0;
       player.grounded = false;
-      player.invulnTimer = 0;
+      player.invulnTimer = 0.8;
       player.fireCooldown = 0;
-      state.cameraX = 0;
-      state.lastSafePos = { x: 80, y: groundY - player.h - 10 };
+      state.cameraX = Math.max(0, Math.min(LEVEL_WIDTH - canvas.width, player.x - canvas.width * 0.35));
+      state.lastSafePos = { x: player.x, y: player.y };
       state.brickParticles = [];
       state.fireballs = [];
 
@@ -1636,12 +1268,11 @@
         x: seg.x,
         y: groundY,
         w: seg.w,
-        h: GROUND_Y_OFFSET + 60,
+        h: GROUND_Y_OFFSET + 80,
         type: "ground",
         bumpOffset: 0
       }));
 
-      // Plataformas de ladrillo divididas en módulos individuales para poder golpearlos o romperlos
       const brickRows = [
         { startX: 240,  y: groundY - 115, count: 3 },
         { startX: 520,  y: groundY - 140, count: 4 },
@@ -1672,17 +1303,16 @@
         }
       });
 
-      // 20 Bloques [?] fijos (incluyendo 2 bloques especiales con potenciadores químicos)
       const blockCoords = [
         { x: 195,  y: groundY - 115 },
-        { x: 375,  y: groundY - 115, specialPower: "super" }, // Potenciador Isótopo He (Crecimiento)
+        { x: 375,  y: groundY - 115, specialPower: "super" },
         { x: 475,  y: groundY - 140 },
         { x: 700,  y: groundY - 140 },
         { x: 940,  y: groundY - 115 },
         { x: 1090, y: groundY - 235 },
         { x: 1230, y: groundY - 125 },
         { x: 1380, y: groundY - 290 },
-        { x: 1490, y: groundY - 125, specialPower: "fire" },  // Potenciador Fotón Na* (Llama espectral)
+        { x: 1490, y: groundY - 125, specialPower: "fire" },
         { x: 1760, y: groundY - 115 },
         { x: 1920, y: groundY - 230 },
         { x: 2060, y: groundY - 120 },
@@ -1710,7 +1340,7 @@
           w: 38,
           h: 38,
           used: false,
-          respawnTimer: 0,
+          restoreTimerSec: 0,
           bumpOffset: 0,
           isSpecial: Boolean(coord.specialPower),
           itemData
@@ -1738,90 +1368,34 @@
 
     /**
      * ============================================================================
-     * 5. ACTUALIZACIÓN DEL HUD, TABLA PERIÓDICA Y NOTIFICACIONES
+     * 4. HUD, TABLA PERIÓDICA Y NOTIFICACIONES
      * ============================================================================
      */
-    function showToast(msg, duration = 2600) {
-      const toast = document.getElementById("toastMessage");
-      toast.textContent = msg;
-      toast.classList.remove("hidden");
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, duration);
-    }
-
-    function addFloatingText(x, y, text, color = "#fde047") {
-      state.floatingTexts.push({ x, y, text, color, life: 55 });
-    }
-
-    function spawnBrickDebris(brick) {
-      const colors = ["#c2410c", "#9a3412", "#fdba74", "#7c2d12"];
-      const offsets = [
-        { dx: 4, dy: 4, vx: -130, vy: -340 },
-        { dx: brick.w - 14, dy: 4, vx: 130, vy: -340 },
-        { dx: 4, dy: brick.h - 12, vx: -95, vy: -220 },
-        { dx: brick.w - 14, dy: brick.h - 12, vx: 95, vy: -220 }
-      ];
-      offsets.forEach((o, i) => {
-        state.brickParticles.push({
-          x: brick.x + o.dx,
-          y: brick.y + o.dy,
-          vx: o.vx,
-          vy: o.vy,
-          size: 10,
-          color: colors[i % colors.length],
-          life: 45
-        });
-      });
-    }
-
-    function shootFireball() {
-      if (state.screen !== "playing") return;
-      if (player.powerState !== "fire") return;
-      if (player.fireCooldown > 0) return;
-
-      player.fireCooldown = 0.28;
-      SoundFX.fireball();
-      state.fireballs.push({
-        x: player.facing === 1 ? player.x + player.w : player.x - 14,
-        y: player.y + player.h * 0.45,
-        w: 14,
-        h: 14,
-        vx: player.facing * 440,
-        vy: 140,
-        bounces: 0,
-        life: 110
-      });
-    }
-
     function updateHUD() {
-      const world = WORLDS_CONFIG[state.currentWorldIndex];
+      const world = WORLDS_CONFIG[state.currentWorldIndex] || WORLDS_CONFIG[0];
       const sub = state.currentSubstance;
       if (!world || !sub) return;
 
-      document.getElementById("hudWorldName").textContent = world.name;
-      document.getElementById("hudPlayerInfo").textContent = `${state.initials} • ${state.course} (${state.mode})`;
+      document.getElementById("hudWorldName").textContent = `${world.name} (${state.currentWorldIndex + 1}/3)`;
       document.getElementById("hudSpeedSelect").value = state.speedPreset;
       document.getElementById("hudLives").textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
-      document.getElementById("hudCarbonCount").textContent = `${state.carbonCount}/3`;
-      document.getElementById("hudTargetName").textContent = sub.name;
+      document.getElementById("hudCarbonCount").textContent = `C: ${state.carbonCount}/3`;
+      document.getElementById("hudTargetName").textContent = `${sub.name} (${sub.formula})`;
       document.getElementById("hudScore").textContent = String(state.score).padStart(4, "0");
 
-      // Indicador de estado potenciador y botón táctil de fuego
       const powerBadge = document.getElementById("hudPowerBadge");
       const btnFire = document.getElementById("btnFire");
       if (player.powerState === "fire") {
-        powerBadge.innerHTML = "<span>🔥 Llama Na*</span>";
-        powerBadge.className = "hidden sm:flex items-center gap-1 bg-orange-950 px-2 py-1 rounded-lg border border-orange-400 text-[11px] font-bold text-orange-300";
+        powerBadge.textContent = "🔥 Fuego (Na*)";
+        powerBadge.className = "text-xs bg-orange-950 px-2.5 py-1 rounded-lg border border-orange-400 font-bold text-orange-300";
         btnFire.classList.remove("hidden");
       } else if (player.powerState === "super") {
-        powerBadge.innerHTML = "<span>🍄 Super He*</span>";
-        powerBadge.className = "hidden sm:flex items-center gap-1 bg-emerald-950 px-2 py-1 rounded-lg border border-emerald-400 text-[11px] font-bold text-emerald-300";
+        powerBadge.textContent = "🍄 Grande (He*)";
+        powerBadge.className = "text-xs bg-emerald-950 px-2.5 py-1 rounded-lg border border-emerald-400 font-bold text-emerald-300";
         btnFire.classList.add("hidden");
       } else {
-        powerBadge.innerHTML = "<span>⚛️ Normal</span>";
-        powerBadge.className = "hidden sm:flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600 text-[11px] font-bold text-slate-300";
+        powerBadge.textContent = "⚛️ Pequeño";
+        powerBadge.className = "text-xs bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600 font-bold text-cyan-300";
         btnFire.classList.add("hidden");
       }
 
@@ -1839,7 +1413,7 @@
                            elemType === "noble" ? "chem-noble" : "chem-electron";
 
         const badge = document.createElement("span");
-        badge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold border ${colorClass} ${current >= needed ? "ring-2 ring-emerald-400" : "opacity-90"}`;
+        badge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold border ${colorClass} ${current >= needed ? "ring-2 ring-emerald-300" : "opacity-90"}`;
         badge.textContent = `${label}: ${current}/${needed} ${current >= needed ? "✓" : ""}`;
         invContainer.appendChild(badge);
       });
@@ -1849,13 +1423,13 @@
         teaBanner.classList.remove("hidden");
         const stepText = document.getElementById("teaStepText");
         if (allCollected) {
-          stepText.textContent = `PASO 3: ¡Ya tienes todo! Camina a la derecha hasta la CASA (Laboratorio) para analizar ${sub.name}.`;
+          stepText.textContent = `Paso 2: ¡Todo recogido! Avanza a la derecha hasta CASA para hacer el test.`;
         } else {
-          const pending = Object.entries(sub.requirements)
+          const missing = Object.entries(sub.requirements)
             .filter(([k, n]) => (state.inventory[k] || 0) < n)
             .map(([k, n]) => `${n - (state.inventory[k] || 0)} de ${k}`)
             .join(" y ");
-          stepText.textContent = `PASO 1 y 2: Golpea bloques [?] y recoge: ${pending}.`;
+          stepText.textContent = `Paso 1: Golpea bloques [?] desde abajo y recoge: ${missing}.`;
         }
       } else {
         teaBanner.classList.add("hidden");
@@ -1882,44 +1456,87 @@
       });
     }
 
+    function togglePeriodicModal() {
+      const modal = document.getElementById("periodicModal");
+      const isHidden = modal.classList.contains("hidden");
+      if (isHidden) {
+        if (state.screen === "playing") state.screen = "paused";
+        renderPeriodicTable();
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+        if (state.screen === "paused") state.screen = "playing";
+      }
+    }
+
     /**
      * ============================================================================
-     * 6. FÍSICA DEL JUEGO, COLISIONES LIMPIAS Y MECÁNICAS MARIO BROS
+     * 5. FÍSICA DEL JUEGO, POTENCIADORES Y COLISIONES
      * ============================================================================
      */
     function rectsOverlap(a, b) {
       return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
+    function shootFireball() {
+      if (state.screen !== "playing") return;
+      if (player.powerState !== "fire") return;
+      if (player.fireCooldown > 0) return;
+
+      player.fireCooldown = 0.28;
+      SoundFX.fireball();
+      state.fireballs.push({
+        x: player.facing === 1 ? player.x + player.w : player.x - 14,
+        y: player.y + player.h * 0.45,
+        w: 14,
+        h: 14,
+        vx: player.facing * 440,
+        vy: 140,
+        bounces: 0,
+        life: 110
+      });
+    }
+
     function handlePlayerCollectItem(item) {
-      // 1. Potenciador Isótopo He* (Crecimiento + Salto +12% + Romper ladrillos)
+      // Escalera de potencia: Pequeño ("normal") -> Grande ("super") -> Fuego ("fire")
       if (item.type === "power_super") {
         SoundFX.powerUp();
-        state.score += 250;
         if (player.powerState === "normal") {
           setPlayerPower("super");
+          state.score += 250;
+          addFloatingText(player.x, player.y - 16, "🍄 ¡GRANDE (He*)!", "#4ade80");
+          showToast("🍄 ¡Isótopo He*! Pasas a GRANDE: más salto, rompes ladrillos y absorbes 1 golpe.", 3000);
+        } else {
+          state.score += 150;
+          addFloatingText(player.x, player.y - 16, "🍄 +150 PTS", "#4ade80");
         }
-        addFloatingText(player.x, player.y - 16, "🍄 ¡SUPER ÁTOMO He*!", "#4ade80");
-        showToast("🍄 ¡Isótopo He* activado! Salto +12%, protección de 1 golpe y puedes romper ladrillos.", 3200);
         updateHUD();
         return;
       }
 
-      // 2. Potenciador Fotón Na* (Llama espectral / Disparo de fuego)
       if (item.type === "power_fire") {
         SoundFX.powerUp();
-        state.score += 300;
-        setPlayerPower("fire");
-        addFloatingText(player.x, player.y - 16, "🔥 ¡LLAMA ESPECTRAL Na*!", "#fb923c");
-        showToast("🔥 ¡Fotón Na* activado! Pulsa F, Shift o el botón 🔥 para lanzar bolas de fuego.", 3400);
+        if (player.powerState === "normal") {
+          // Si está en Pequeño, sube primero a Grande
+          setPlayerPower("super");
+          state.score += 250;
+          addFloatingText(player.x, player.y - 16, "🍄 ¡PASAS A GRANDE!", "#4ade80");
+          showToast("🍄 Estabas en Pequeño: con Fotón Na* pasas primero a GRANDE. ¡Recoge otro para FUEGO!", 3200);
+        } else if (player.powerState === "super") {
+          // Ya está en Grande -> sube a Fuego
+          setPlayerPower("fire");
+          state.score += 300;
+          addFloatingText(player.x, player.y - 16, "🔥 ¡MODO FUEGO (Na*)!", "#fb923c");
+          showToast("🔥 ¡Modo FUEGO activado! Dispara con AltGr o X (o botón 🔥).", 3200);
+        } else {
+          state.score += 150;
+          addFloatingText(player.x, player.y - 16, "🔥 +150 PTS", "#fb923c");
+        }
         updateHUD();
         return;
       }
 
-      const sub = state.currentSubstance;
-      const label = item.label;
-
-      // 3. Bonus 1UP cada 3 átomos de Carbono (C)
+      // 1UP cada 3 átomos de Carbono (C)
       if (item.base === "C") {
         state.carbonCount++;
         if (state.carbonCount >= 3) {
@@ -1927,12 +1544,14 @@
           state.lives++;
           SoundFX.oneUp();
           addFloatingText(player.x, player.y - 20, "¡1UP! +1 VIDA", "#4ade80");
-          showToast("🎉 ¡Has reunido 3 átomos de Carbono! +1 VIDA EXTRA (1UP)");
+          showToast("🎉 ¡3 átomos de Carbono (C)! +1 VIDA EXTRA (1UP).", 2800);
         }
       }
 
-      // 4. Comprobar si pertenece a la sustancia objetivo
-      if (sub.requirements[label] !== undefined) {
+      const sub = state.currentSubstance;
+      const label = item.label;
+
+      if (sub && sub.requirements[label] !== undefined) {
         const current = state.inventory[label] || 0;
         const needed = sub.requirements[label];
         if (current < needed) {
@@ -1941,14 +1560,20 @@
           SoundFX.collectGood();
           addFloatingText(player.x, player.y - 10, `+1 ${label}`, "#38bdf8");
 
+          // Checkpoint a mitad del nivel (>50% del ancho)
+          if (player.x > LEVEL_WIDTH * 0.5) {
+            state.checkpointReached = true;
+            state.checkpointInventory = { ...state.inventory };
+          }
+
           const complete = Object.entries(sub.requirements).every(([k, n]) => (state.inventory[k] || 0) >= n);
           if (complete) {
-            showToast(`✅ ¡Componentes completos para ${sub.name}! Avanza hasta CASA al final del nivel.`, 3500);
+            showToast(`✅ ¡Componentes listos para ${sub.name}! Ve hasta CASA.`, 3000);
           }
         } else {
           state.score += 100;
           SoundFX.collectBonus();
-          addFloatingText(player.x, player.y - 10, "+100 PTS EXTRA", "#fbbf24");
+          addFloatingText(player.x, player.y - 10, "+100 PTS", "#fbbf24");
         }
       } else {
         state.score += 100;
@@ -1959,6 +1584,101 @@
       updateHUD();
     }
 
+    function loseLifeOrHandleOutOfLives(reasonMsg, options = {}) {
+      const { forceResetMission = false } = options;
+
+      if (state.mode === "Adaptado TEA/ACS" && !forceResetMission) {
+        player.x = state.lastSafePos.x;
+        player.y = state.lastSafePos.y - 10;
+        player.vx = 0;
+        player.vy = 0;
+        player.invulnTimer = 1.2;
+        showToast("🧩 Modo TEA: Volvemos a la plataforma segura sin perder vidas.", 2400);
+        return;
+      }
+
+      const passedHalfway = !forceResetMission && player.x > LEVEL_WIDTH * 0.5;
+      if (passedHalfway) {
+        state.checkpointReached = true;
+        state.checkpointInventory = { ...state.inventory };
+      }
+
+      SoundFX.hurt();
+      setPlayerPower("normal");
+      state.lives--;
+      updateHUD();
+
+      if (state.lives <= 0) {
+        state.lives = 0;
+        updateHUD();
+        openContinueModal(reasonMsg);
+        return;
+      }
+
+      if (passedHalfway) {
+        showToast(`${reasonMsg} ¡Checkpoint (>50%)! Conservas tus piezas recogidas.`, 3000);
+        buildWorldLevel(state.currentWorldIndex, { preserveInventory: true, keepPower: false });
+      } else {
+        showToast(`${reasonMsg} Pierdes 1 vida. Reiniciando mundo...`, 2800);
+        buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: false });
+      }
+    }
+
+    function handlePlayerEnemyHit() {
+      if (state.mode === "Adaptado TEA/ACS") {
+        player.invulnTimer = 1.2;
+        showToast("🧩 Modo TEA: Sin daño punitivo.", 2000);
+        return;
+      }
+
+      if (player.powerState === "fire") {
+        SoundFX.hurt();
+        setPlayerPower("super");
+        player.invulnTimer = 1.5;
+        player.vy = -300;
+        showToast("🔥 → 🍄 Bajas de Fuego a Grande.", 2400);
+        return;
+      }
+
+      if (player.powerState === "super") {
+        SoundFX.hurt();
+        setPlayerPower("normal");
+        player.invulnTimer = 1.5;
+        player.vy = -300;
+        showToast("🍄 → ⚛️ Bajas de Grande a Pequeño.", 2400);
+        return;
+      }
+
+      loseLifeOrHandleOutOfLives("👾 ¡Un enemigo te ha golpeado!");
+    }
+
+    function handlePlayerPitFall() {
+      if (state.mode === "Adaptado TEA/ACS") {
+        player.x = state.lastSafePos.x;
+        player.y = state.lastSafePos.y - 10;
+        player.vx = 0;
+        player.vy = 0;
+        showToast("🧩 Modo TEA: Reapareces en plataforma segura.", 2400);
+        return;
+      }
+
+      loseLifeOrHandleOutOfLives("🕳️ ¡Has caído por un precipicio!");
+    }
+
+    function openContinueModal(reasonMsg) {
+      state.screen = "continue";
+      keys.left = false;
+      keys.right = false;
+      keys.jump = false;
+      keys.sprint = false;
+
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("touchControls").classList.add("hidden");
+      document.getElementById("continueSummaryText").textContent =
+        `${reasonMsg} Llevas ${state.score} puntos y ${state.worldsCompleted.filter(Boolean).length}/3 mundos superados. Puedes continuar en este mundo con 3 vidas nuevas.`;
+      document.getElementById("continueModal").classList.remove("hidden");
+    }
+
     function updateGame(dt) {
       if (state.screen !== "playing") return;
 
@@ -1966,16 +1686,18 @@
       if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
 
       const mult = SPEED_CONFIG.presetMultipliers[state.speedPreset] || 1;
-      const moveSpeed = SPEED_CONFIG.playerMoveSpeedPxPerSec * mult;
+      const activeMoveSpeed = keys.sprint
+        ? SPEED_CONFIG.playerSprintSpeedPxPerSec
+        : SPEED_CONFIG.playerMoveSpeedPxPerSec;
+      const moveSpeed = activeMoveSpeed * mult;
       const gravity = SPEED_CONFIG.gravityPxPerSec2 * mult;
       const itemSlideSpeed = getItemSlideSpeed();
       const enemySpeed = getEnemySpeed();
 
-      // 1. Movimiento horizontal del jugador
-      if (keys.left) {
+      if (keys.left && !keys.right) {
         player.vx = -moveSpeed;
         player.facing = -1;
-      } else if (keys.right) {
+      } else if (keys.right && !keys.left) {
         player.vx = moveSpeed;
         player.facing = 1;
       } else {
@@ -1983,19 +1705,18 @@
         if (Math.abs(player.vx) < 8) player.vx = 0;
       }
 
-      // Salto potente (con +12% extra en modo Super/Fire)
       if (keys.jump && player.grounded) {
-        const jumpBoost = player.powerState !== "normal" ? SPEED_CONFIG.superJumpMultiplier : 1.0;
-        player.vy = SPEED_CONFIG.playerJumpVelocityPxPerSec * jumpBoost;
+        const powerJump = player.powerState !== "normal" ? SPEED_CONFIG.superJumpMultiplier : 1.0;
+        const sprintJump = keys.sprint ? SPEED_CONFIG.sprintJumpMultiplier : 1.0;
+        player.vy = SPEED_CONFIG.playerJumpVelocityPxPerSec * powerJump * sprintJump;
         player.grounded = false;
         SoundFX.jump();
       }
 
-      // Gravedad
       player.vy += gravity * dt;
       if (player.vy > 820) player.vy = 820;
 
-      // 2. Separación Eje X (evita enganches laterales al saltar junto a bloques)
+      // Eje X
       player.x += player.vx * dt;
       if (player.x < 0) player.x = 0;
       if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
@@ -2009,7 +1730,7 @@
         }
       });
 
-      // 3. Separación Eje Y: Plataformas y Ladrillos (bump o rotura en estado Super/Fire)
+      // Eje Y: plataformas y ladrillos
       player.y += player.vy * dt;
       player.grounded = false;
 
@@ -2018,20 +1739,18 @@
         if (plat.bumpOffset > 0) plat.bumpOffset = Math.max(0, plat.bumpOffset - 1.5);
 
         if (rectsOverlap(player, plat)) {
-          if (player.vy > 0) {
+          if (player.vy >= 0 && player.y + player.h - player.vy * dt <= plat.y + 14) {
             player.y = plat.y - player.h;
             player.vy = 0;
             player.grounded = true;
             if (plat.type === "ground" && player.x > plat.x + 15 && player.x + player.w < plat.x + plat.w - 15) {
               state.lastSafePos = { x: player.x, y: player.y };
             }
-          } else if (player.vy < 0) {
+          } else if (player.vy < 0 && player.y - player.vy * dt >= plat.y + plat.h - 14) {
             player.y = plat.y + plat.h;
             player.vy = 60;
-
             if (plat.type === "brick") {
               if (player.powerState !== "normal") {
-                // Destruir ladrillo en 4 fragmentos
                 SoundFX.breakBrick();
                 spawnBrickDebris(plat);
                 state.score += 50;
@@ -2039,7 +1758,6 @@
                 levelData.platforms.splice(i, 1);
                 updateHUD();
               } else {
-                // Desplazar ladrillo hacia arriba (bump)
                 plat.bumpOffset = 9;
                 SoundFX.bumpBlock();
               }
@@ -2048,27 +1766,30 @@
         }
       }
 
-      // 4. Colisión con bloques [?] (golpe desde abajo o aterrizaje arriba)
+      // Bloques [?] con restauración automática a los 18 s
       levelData.questionBlocks.forEach(block => {
         if (block.bumpOffset > 0) block.bumpOffset = Math.max(0, block.bumpOffset - 1.5);
 
-        if (block.used && block.respawnTimer > 0) {
-          block.respawnTimer--;
-          if (block.respawnTimer === 0) {
+        if (block.used && block.restoreTimerSec > 0) {
+          block.restoreTimerSec -= dt;
+          if (block.restoreTimerSec <= 0) {
             block.used = false;
+            block.restoreTimerSec = 0;
+            addFloatingText(block.x + 18, block.y - 8, "[?] LISTO", "#fde047");
           }
         }
 
         if (rectsOverlap(player, block)) {
-          if (player.vy > 0) {
+          if (player.vy >= 0 && player.y + player.h - player.vy * dt <= block.y + 14) {
             player.y = block.y - player.h;
             player.vy = 0;
             player.grounded = true;
-          } else if (player.vy < 0) {
+          } else if (player.vy < 0 && player.y - player.vy * dt >= block.y + block.h - 14) {
             player.y = block.y + block.h;
             player.vy = 80;
             if (!block.used) {
               block.used = true;
+              block.restoreTimerSec = SPEED_CONFIG.questionBlockRestoreSec;
               block.bumpOffset = 10;
               SoundFX.bumpBlock();
 
@@ -2090,7 +1811,7 @@
         }
       });
 
-      // 5. Actualizar elementos químicos y potenciadores que salieron de los bloques [?]
+      // Ítems emergidos (si caen al vacío, restauran el bloque [?])
       const updatedObstacles = [...levelData.platforms, ...levelData.questionBlocks];
       for (let i = levelData.spawnedItems.length - 1; i >= 0; i--) {
         const it = levelData.spawnedItems[i];
@@ -2110,11 +1831,9 @@
 
         it.y += it.vy * dt;
         updatedObstacles.forEach(obs => {
-          if (rectsOverlap(it, obs)) {
-            if (it.vy > 0) {
-              it.y = obs.y - it.h;
-              it.vy = 0;
-            }
+          if (rectsOverlap(it, obs) && it.vy > 0) {
+            it.y = obs.y - it.h;
+            it.vy = 0;
           }
         });
 
@@ -2127,13 +1846,14 @@
         if (it.y > canvas.height + 40) {
           const originBlock = levelData.questionBlocks.find(b => b.id === it.blockId);
           if (originBlock) {
-            originBlock.respawnTimer = 210;
+            originBlock.used = false;
+            originBlock.restoreTimerSec = 0;
           }
           levelData.spawnedItems.splice(i, 1);
         }
       }
 
-      // 6. Actualizar bolas de fuego (Llama espectral Na*)
+      // Bolas de fuego
       for (let i = state.fireballs.length - 1; i >= 0; i--) {
         const fb = state.fireballs[i];
         fb.vy += gravity * 0.85 * dt;
@@ -2154,7 +1874,6 @@
           }
         });
 
-        // Comprobar impacto contra enemigos
         let hitEnemy = false;
         levelData.enemies.forEach(en => {
           if (en.alive && rectsOverlap(fb, en)) {
@@ -2172,7 +1891,7 @@
         }
       }
 
-      // 7. Actualizar enemigos (solo en Modo Estándar)
+      // Enemigos
       levelData.enemies.forEach(en => {
         if (!en.alive) return;
         const eDir = en.vx >= 0 ? 1 : -1;
@@ -2200,13 +1919,12 @@
         }
       });
 
-      // 8. Comprobar caída por precipicio
       if (player.y > canvas.height + 30) {
         handlePlayerPitFall();
         return;
       }
 
-      // 9. Comprobar llegada a CASA (Laboratorio al final del mundo)
+      // Llegada a CASA
       if (rectsOverlap(player, levelData.house)) {
         const sub = state.currentSubstance;
         const complete = Object.entries(sub.requirements).every(([k, n]) => (state.inventory[k] || 0) >= n);
@@ -2217,22 +1935,21 @@
             .filter(([k, n]) => (state.inventory[k] || 0) < n)
             .map(([k, n]) => `${n - (state.inventory[k] || 0)} ${k}`)
             .join(", ");
-          showToast(`🏠 Aún no puedes entrar en Casa. Te falta recoger: ${pending}.`, 2500);
+          showToast(`🏠 Te falta recoger: ${pending} para entrar en Casa.`, 2400);
           player.x = levelData.house.x - player.w - 4;
         }
       }
 
-      // 10. Cámara suave
       const targetCamX = player.x - canvas.width * 0.35;
       state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.2);
       state.cameraX = Math.max(0, Math.min(LEVEL_WIDTH - canvas.width, state.cameraX));
 
-      // 11. Textos flotantes y partículas de ladrillo
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         state.floatingTexts[i].y -= 48 * dt;
         state.floatingTexts[i].life--;
         if (state.floatingTexts[i].life <= 0) state.floatingTexts.splice(i, 1);
       }
+
       for (let i = state.brickParticles.length - 1; i >= 0; i--) {
         const bp = state.brickParticles[i];
         bp.vy += gravity * 0.85 * dt;
@@ -2244,59 +1961,8 @@
     }
 
     /**
-     * Impacto con enemigo: si está potenciado (Super/Fire) actúa como escudo y vuelve a Normal.
-     */
-    function handlePlayerEnemyHit() {
-      if (player.powerState !== "normal") {
-        SoundFX.hurt();
-        setPlayerPower("normal");
-        player.invulnTimer = 1.6;
-        player.vy = -320;
-        showToast("🛡️ ¡Tu escudo energético absorbió el impacto! Vuelves a estado Normal.", 2500);
-        return;
-      }
-
-      SoundFX.hurt();
-      state.lives--;
-      updateHUD();
-
-      if (state.lives <= 0) {
-        finishGame(false);
-      } else {
-        showToast("¡Un enemigo te ha tocado! Pierdes 1 vida. Reiniciando mundo...", 2800);
-        buildWorldLevel(state.currentWorldIndex);
-      }
-    }
-
-    /**
-     * Caída por precipicio: en TEA/ACS reaparece suavemente sin daño.
-     */
-    function handlePlayerPitFall() {
-      if (state.mode === "Adaptado TEA/ACS") {
-        player.x = state.lastSafePos.x;
-        player.y = state.lastSafePos.y - 10;
-        player.vx = 0;
-        player.vy = 0;
-        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
-        return;
-      }
-
-      SoundFX.hurt();
-      setPlayerPower("normal");
-      state.lives--;
-      updateHUD();
-
-      if (state.lives <= 0) {
-        finishGame(false);
-      } else {
-        showToast("¡Has caído por un precipicio! Pierdes 1 vida. Reiniciando mundo...", 2800);
-        buildWorldLevel(state.currentWorldIndex);
-      }
-    }
-
-    /**
      * ============================================================================
-     * 7. RENDERIZADO RETRO PIXEL-ART EN CANVAS
+     * 6. RENDERIZADO EN CANVAS
      * ============================================================================
      */
     function drawGame() {
@@ -2313,18 +1979,30 @@
       ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
       for (let i = 0; i < 12; i++) {
         const cx = ((i * 420 - state.cameraX * 0.35) % (w + 300)) - 100;
-        const cy = 110 + (i % 3) * 45;
+        const cy = 90 + (i % 3) * 45;
         ctx.beginPath();
-        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-        ctx.arc(cx + 24, cy - 8, 32, 0, Math.PI * 2);
-        ctx.arc(cx + 52, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+        ctx.arc(cx + 22, cy - 8, 30, 0, Math.PI * 2);
+        ctx.arc(cx + 48, cy, 22, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.save();
       ctx.translate(-Math.floor(state.cameraX), 0);
 
-      // 1. Plataformas y bloques de ladrillo (con animación bump)
+      // Checkpoint visual a la mitad del nivel
+      const checkX = LEVEL_WIDTH * 0.5;
+      const groundY = getGroundY();
+      ctx.strokeStyle = state.checkpointReached ? "#22c55e" : "#f8fafc";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(checkX, groundY);
+      ctx.lineTo(checkX, groundY - 65);
+      ctx.stroke();
+      ctx.fillStyle = state.checkpointReached ? "#22c55e" : "#f59e0b";
+      ctx.fillRect(checkX, groundY - 65, 28, 18);
+
+      // Plataformas y ladrillos
       levelData.platforms.forEach(plat => {
         if (plat.x + plat.w < state.cameraX - 50 || plat.x > state.cameraX + w + 50) return;
 
@@ -2342,26 +2020,16 @@
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 2;
           ctx.strokeRect(plat.x, drawY, plat.w, plat.h);
-          // Línea central de ladrillo retro
-          ctx.beginPath();
-          ctx.moveTo(plat.x, drawY + plat.h / 2);
-          ctx.lineTo(plat.x + plat.w, drawY + plat.h / 2);
-          ctx.moveTo(plat.x + plat.w / 2, drawY);
-          ctx.lineTo(plat.x + plat.w / 2, drawY + plat.h / 2);
-          ctx.stroke();
         }
       });
 
-      // Partículas de ladrillos rotos
+      // Partículas de ladrillos
       state.brickParticles.forEach(bp => {
         ctx.fillStyle = bp.color;
         ctx.fillRect(bp.x, bp.y, bp.size, bp.size);
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(bp.x, bp.y, bp.size, bp.size);
       });
 
-      // 2. CASA / LABORATORIO al final del mundo
+      // Casa / Laboratorio
       const house = levelData.house;
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(house.x + 15, house.y + 45, house.w - 30, house.h - 45);
@@ -2388,41 +2056,30 @@
       ctx.textAlign = "center";
       ctx.fillText("CASA • LAB", house.x + house.w / 2, house.y + 66);
 
-      // 3. Bloques [?] (los especiales tienen borde brillante cian/esmeralda)
+      // Bloques [?]
       levelData.questionBlocks.forEach(block => {
         if (block.x + block.w < state.cameraX - 50 || block.x > state.cameraX + w + 50) return;
 
         const drawY = block.y - block.bumpOffset;
         ctx.fillStyle = block.used ? "#94a3b8" : (block.isSpecial ? "#10b981" : "#f59e0b");
         ctx.fillRect(block.x, drawY, block.w, block.h);
-
         ctx.strokeStyle = block.isSpecial && !block.used ? "#fef08a" : "#0f172a";
         ctx.lineWidth = 3;
         ctx.strokeRect(block.x, drawY, block.w, block.h);
 
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(block.x + 4, drawY + 4, 3, 3);
-        ctx.fillRect(block.x + block.w - 7, drawY + 4, 3, 3);
-        ctx.fillRect(block.x + 4, drawY + block.h - 7, 3, 3);
-        ctx.fillRect(block.x + block.w - 7, drawY + block.h - 7, 3, 3);
-
         ctx.fillStyle = block.used ? "#475569" : "#ffffff";
-        ctx.font = "bold 20px 'Press Start 2P', monospace";
+        ctx.font = "bold 18px 'Press Start 2P', monospace";
         ctx.textAlign = "center";
-        ctx.fillText(block.used ? "·" : "?", block.x + block.w / 2 + 1, drawY + 28);
+        ctx.fillText(block.used ? "·" : "?", block.x + block.w / 2 + 1, drawY + 27);
       });
 
-      // 4. Elementos Químicos, Iones, Electrones y Potenciadores emergidos
+      // Ítems emergidos
       levelData.spawnedItems.forEach(it => {
         if (it.type === "power_super") {
-          // Seta Isótopo He*
           ctx.fillStyle = "#10b981";
           ctx.beginPath();
           ctx.arc(it.x + it.w / 2, it.y + 14, 15, Math.PI, 0);
           ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 2;
-          ctx.stroke();
           ctx.fillStyle = "#fef3c7";
           ctx.fillRect(it.x + 8, it.y + 14, it.w - 16, 15);
           ctx.fillStyle = "#0f172a";
@@ -2433,7 +2090,6 @@
         }
 
         if (it.type === "power_fire") {
-          // Fotón Llama espectral Na*
           ctx.fillStyle = "#f97316";
           ctx.beginPath();
           ctx.arc(it.x + it.w / 2, it.y + it.h / 2, 16, 0, Math.PI * 2);
@@ -2454,21 +2110,17 @@
         const fg = it.type === "electron" ? "#0f172a" : "#ffffff";
 
         ctx.fillStyle = bg;
-        ctx.beginPath();
-        ctx.roundRect(it.x, it.y, it.w, it.h, 8);
-        ctx.fill();
-
+        ctx.fillRect(it.x, it.y, it.w, it.h);
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
-        ctx.stroke();
-
+        ctx.strokeRect(it.x, it.y, it.w, it.h);
         ctx.fillStyle = fg;
         ctx.font = "bold 12px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(it.label, it.x + it.w / 2, it.y + 20);
       });
 
-      // 5. Bolas de fuego (Llama espectral Na*)
+      // Bolas de fuego
       state.fireballs.forEach(fb => {
         ctx.fillStyle = "#f97316";
         ctx.beginPath();
@@ -2480,298 +2132,145 @@
         ctx.fill();
       });
 
-      // 6. Enemigos retro
+      // Enemigos
       levelData.enemies.forEach(en => {
         if (!en.alive) return;
         ctx.fillStyle = "#7f1d1d";
-        ctx.beginPath();
-        ctx.arc(en.x + en.w / 2, en.y + 16, 16, Math.PI, 0);
-        ctx.lineTo(en.x + en.w, en.y + 26);
-        ctx.lineTo(en.x, en.y + 26);
-        ctx.closePath();
-        ctx.fill();
+        ctx.fillRect(en.x, en.y, en.w, en.h);
         ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const step = Math.floor(Date.now() / 150) % 2 === 0 ? 2 : -2;
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(en.x + 4 + step, en.y + 26, 10, 8);
-    function buildWorldLevel(worldIdx, options = {}) {
-      const { preserveInventory = false, keepPower = true } = options;
-      const world = WORLDS_CONFIG[worldIdx];
-      const groundY = getGroundY();
-
-      // Conservar sustancia e inventario si venimos de checkpoint (>50% del mundo) o fallo de test con misma misión
-      const shouldKeepMission = preserveInventory && state.currentSubstance && state.currentSubstance._worldId === world.id;
-      const chosenSub = shouldKeepMission
-        ? state.currentSubstance
-        : {
-            ...world.substances[Math.floor(Math.random() * world.substances.length)],
-            _worldId: world.id
-          };
-
-      state.currentSubstance = chosenSub;
-      if (!shouldKeepMission) {
-        state.inventory = {};
-        Object.keys(chosenSub.requirements).forEach(k => {
-          state.inventory[k] = 0;
-        });
-      }
-
-      if (!keepPower) {
-        setPlayerPower("normal");
-      } else {
-        setPlayerPower(player.powerState);
-      }
-
-      player.x = 80;
-      player.y = groundY - player.h - 10;
-      player.vx = 0;
-      player.vy = 0;
-      player.grounded = false;
-      player.invulnTimer = 0;
-      player.fireCooldown = 0;
-      state.cameraX = 0;
-      state.lastSafePos = { x: 80, y: groundY - player.h - 10 };
-      state.brickParticles = [];
-      state.fireballs = [];
-<!-- ... existing ... -->
-      const questionBlocks = blockCoords.map((coord, idx) => {
-        let itemData = world.blockPool[idx % world.blockPool.length];
-        if (coord.specialPower === "super") {
-          itemData = { label: "He*", base: "He", type: "power_super" };
-        } else if (coord.specialPower === "fire") {
-          itemData = { label: "Na*", base: "Na", type: "power_fire" };
-        }
-        return {
-          id: idx,
-          x: coord.x,
-          y: coord.y,
-          w: 38,
-          h: 38,
-          used: false,
-          restoreTimerSec: 0,
-          bumpOffset: 0,
-          isSpecial: Boolean(coord.specialPower),
-          itemData
-        };
+        ctx.strokeRect(en.x, en.y, en.w, en.h);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(en.x + 6, en.y + 8, 6, 6);
+        ctx.fillRect(en.x + 20, en.y + 8, 6, 6);
       });
-<!-- ... existing ... -->
-    function handlePlayerCollectItem(item) {
-      // 1. Escalera de potencia: Pequeño ("normal") -> Grande ("super") -> Fuego ("fire")
-      if (item.type === "power_super") {
-        SoundFX.powerUp();
-        if (player.powerState === "normal") {
-          setPlayerPower("super");
-          state.score += 250;
-          addFloatingText(player.x, player.y - 16, "🍄 ¡GRANDE (He*)!", "#4ade80");
-          showToast("🍄 ¡Isótopo He*! Pasas a GRANDE: salto +12%, rompes ladrillos y absorbes 1 golpe.", 3200);
-        } else {
-          // Ya está en Grande o Fuego: mantiene su estado actual y suma puntos extra
-          state.score += 150;
-          addFloatingText(player.x, player.y - 16, "🍄 +150 PTS", "#4ade80");
-          showToast("🍄 Ya tienes potencia extra: ¡+150 puntos!", 2000);
-        }
-        updateHUD();
-        return;
+
+      // Jugador
+      if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 16) % 2 === 0) {
+        ctx.fillStyle = player.powerState === "fire" ? "#f97316" :
+                       player.powerState === "super" ? "#10b981" : "#2563eb";
+        ctx.fillRect(player.x, player.y, player.w, player.h);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(player.x, player.y, player.w, player.h);
+
+        ctx.fillStyle = "#ffffff";
+        const eyeX = player.facing === 1 ? player.x + player.w - 12 : player.x + 6;
+        ctx.fillRect(eyeX, player.y + 10, 6, 6);
       }
 
-      if (item.type === "power_fire") {
-        SoundFX.powerUp();
-        if (player.powerState === "normal") {
-          // Si está en Pequeño, NO pasa directo a Fuego: pasa a Grande primero
-          setPlayerPower("super");
-          state.score += 250;
-          addFloatingText(player.x, player.y - 16, "🍄 ¡PASAS A GRANDE!", "#4ade80");
-          showToast("🍄 Estabas en Pequeño: con Fotón Na* pasas primero a GRANDE. ¡Coge otro para FUEGO!", 3400);
-        } else if (player.powerState === "super") {
-          // Ya está en Grande -> sube a Fuego
-          setPlayerPower("fire");
-          state.score += 300;
-          addFloatingText(player.x, player.y - 16, "🔥 ¡MODO FUEGO (Na*)!", "#fb923c");
-          showToast("🔥 ¡Modo FUEGO activado! Pulsa AltGr o X (o botón 🔥) para lanzar bolas de fuego.", 3400);
-        } else {
-          // Ya está en Fuego -> puntos extra
-          state.score += 150;
-          addFloatingText(player.x, player.y - 16, "🔥 +150 PTS", "#fb923c");
-        }
-        updateHUD();
-        return;
-      }
-<!-- ... existing ... -->
-      const mult = SPEED_CONFIG.presetMultipliers[state.speedPreset] || 1;
-      const activeMoveSpeed = keys.sprint
-        ? SPEED_CONFIG.playerSprintSpeedPxPerSec
-        : SPEED_CONFIG.playerMoveSpeedPxPerSec;
-      const moveSpeed = activeMoveSpeed * mult;
-      const gravity = SPEED_CONFIG.gravityPxPerSec2 * mult;
-      const itemSlideSpeed = getItemSlideSpeed();
-      const enemySpeed = getEnemySpeed();
-
-      // 1. Movimiento horizontal del jugador (andar vs. sprint con Z / Ctrl / botón CORRER)
-      if (keys.left) {
-        player.vx = -moveSpeed;
-        player.facing = -1;
-      } else if (keys.right) {
-        player.vx = moveSpeed;
-        player.facing = 1;
-      } else {
-        player.vx *= Math.pow(0.02, dt);
-        if (Math.abs(player.vx) < 8) player.vx = 0;
-      }
-
-      // Salto potente (con +12% en Grande/Fuego y ligero impulso extra al correr)
-      if (keys.jump && player.grounded) {
-        const powerJump = player.powerState !== "normal" ? SPEED_CONFIG.superJumpMultiplier : 1.0;
-        const sprintJump = keys.sprint ? SPEED_CONFIG.sprintJumpMultiplier : 1.0;
-        player.vy = SPEED_CONFIG.playerJumpVelocityPxPerSec * powerJump * sprintJump;
-        player.grounded = false;
-        SoundFX.jump();
-      }
-<!-- ... existing ... -->
-      // 4. Colisión con bloques [?] y restauración automática tras X segundos
-      levelData.questionBlocks.forEach(block => {
-        if (block.bumpOffset > 0) block.bumpOffset = Math.max(0, block.bumpOffset - 1.5);
-
-        // Restauración automática tras SPEED_CONFIG.questionBlockRestoreSec segundos
-        if (block.used && block.restoreTimerSec > 0) {
-          block.restoreTimerSec -= dt;
-          if (block.restoreTimerSec <= 0) {
-            block.used = false;
-            block.restoreTimerSec = 0;
-            addFloatingText(block.x + 18, block.y - 8, "[?] LISTO", "#fde047");
-          }
-        }
-
-        if (rectsOverlap(player, block)) {
-          if (player.vy > 0) {
-            player.y = block.y - player.h;
-            player.vy = 0;
-            player.grounded = true;
-          } else if (player.vy < 0) {
-            player.y = block.y + block.h;
-            player.vy = 80;
-            if (!block.used) {
-              block.used = true;
-              block.restoreTimerSec = SPEED_CONFIG.questionBlockRestoreSec;
-              block.bumpOffset = 10;
-              SoundFX.bumpBlock();
-
-              const dir = player.x + player.w / 2 < block.x + block.w / 2 ? 1 : -1;
-              levelData.spawnedItems.push({
-                blockId: block.id,
-                x: block.x + 3,
-                y: block.y - 34,
-                w: 32,
-                h: 32,
-                vx: dir * itemSlideSpeed,
-                vy: -210,
-                label: block.itemData.label,
-                base: block.itemData.base,
-                type: block.itemData.type
-              });
-            }
-          }
-        }
+      // Textos flotantes
+      state.floatingTexts.forEach(ft => {
+        ctx.fillStyle = ft.color;
+        ctx.font = "bold 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
       });
-<!-- ... existing ... -->
-        if (it.y > canvas.height + 40) {
-          const originBlock = levelData.questionBlocks.find(b => b.id === it.blockId);
-          if (originBlock) {
-            originBlock.used = false;
-            originBlock.restoreTimerSec = 0;
-          }
-          levelData.spawnedItems.splice(i, 1);
-        }
-      }
-<!-- ... existing ... -->
-    /**
-     * Escalera inversa al recibir daño: Fuego -> Grande -> Pequeño -> pierde vida.
-     * Si superó >50% del mundo (player.x > LEVEL_WIDTH * 0.5), conserva los átomos/iones/electrones.
-     */
-    function handlePlayerEnemyHit() {
-      if (player.powerState === "fire") {
-        SoundFX.hurt();
-        setPlayerPower("super");
-        player.invulnTimer = 1.6;
-        player.vy = -300;
-        showToast("🔥→🍄 ¡Has bajado de FUEGO a GRANDE! Te queda un nivel de protección.", 2600);
-        return;
-      }
 
-      if (player.powerState === "super") {
-        SoundFX.hurt();
-        setPlayerPower("normal");
-        player.invulnTimer = 1.6;
-        player.vy = -300;
-        showToast("🍄→⚛️ ¡Has bajado de GRANDE a PEQUEÑO! Ten cuidado, el siguiente golpe cuesta una vida.", 2700);
-        return;
-      }
-
-      loseLifeOrHandleOutOfLives("¡Un enemigo te ha tocado estando en Pequeño!");
+      ctx.restore();
     }
 
     /**
-     * Caída por precipicio: en TEA/ACS reaparece suavemente sin daño.
+     * ============================================================================
+     * 7. CUESTIONARIO EN "CASA" (8 PREGUNTAS) Y CIERRE DE MISIÓN
+     * ============================================================================
      */
-    function handlePlayerPitFall() {
-      if (state.mode === "Adaptado TEA/ACS") {
-        player.x = state.lastSafePos.x;
-        player.y = state.lastSafePos.y - 10;
-        player.vx = 0;
-        player.vy = 0;
-        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
-        return;
-      }
-
-      loseLifeOrHandleOutOfLives("¡Has caído por un precipicio!");
-    }
-
-    /**
-     * Gestiona pérdida de vida con checkpoint (>50% del nivel) y pantalla "Continuar" al llegar a 0 vidas.
-     */
-    function loseLifeOrHandleOutOfLives(reasonMsg, options = {}) {
-      const { forceResetMission = false } = options;
-      const passedHalfway = !forceResetMission && player.x > LEVEL_WIDTH * 0.5;
-
-      SoundFX.hurt();
-      setPlayerPower("normal");
-      state.lives--;
-      updateHUD();
-
-      if (state.lives <= 0) {
-        openContinueModal(reasonMsg);
-        return;
-      }
-
-      if (passedHalfway) {
-        showToast(`${reasonMsg} ¡Checkpoint (>50%)! Conservas tus piezas recogidas y sigues en el mundo.`, 3200);
-        buildWorldLevel(state.currentWorldIndex, { preserveInventory: true, keepPower: false });
-      } else {
-        showToast(`${reasonMsg} Pierdes 1 vida. Reinicias el mundo...`, 2800);
-        buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: false });
-      }
-    }
-
-    function openContinueModal(reasonMsg) {
-      state.screen = "continue";
-      keys.left = false;
-      keys.right = false;
-      keys.jump = false;
-      keys.sprint = false;
-
-      document.getElementById("hud").classList.add("hidden");
-      document.getElementById("touchControls").classList.add("hidden");
-      document.getElementById("continueSummaryText").textContent =
-        `${reasonMsg} Llevas ${state.score} puntos y ${state.worldsCompleted.filter(Boolean).length}/3 mundos completados. Puedes continuar en este mundo con 3 vidas nuevas para terminar todo el juego.`;
-      document.getElementById("continueModal").classList.remove("hidden");
-    }
-<!-- ... existing ... -->
     let quizSteps = [];
     let currentQuizIndex = 0;
     let currentWrongCount = 0;
     let quizCorrectCount = 0;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuizSteps(sub) {
+      const q = sub.quiz;
+      return [
+        {
+          question: "¿Qué tipo de elementos participan en esta sustancia?",
+          options: shuffleArray([
+            "Metal + No metal",
+            "No metal + No metal",
+            "Solo Metal (cationes + mar de electrones)",
+            "Gas noble"
+          ]),
+          correct: q.elementsType,
+          hints: q.elementsHints
+        },
+        {
+          question: "¿Se trata de una sustancia simple o de un compuesto químico?",
+          options: shuffleArray(["Sustancia simple", "Compuesto químico"]),
+          correct: q.matterClass,
+          hints: q.matterHints
+        },
+        {
+          question: "¿Qué tipo de enlace químico presenta?",
+          options: shuffleArray([
+            "Enlace iónico",
+            "Enlace covalente",
+            "Enlace metálico",
+            "Sin enlace (átomos aislados)"
+          ]),
+          correct: q.bondType,
+          hints: q.bondHints
+        },
+        {
+          question: "¿Qué estructura microscópica forma?",
+          options: shuffleArray([
+            "Cristales iónicos",
+            "Moléculas",
+            "Cristales covalentes",
+            "Cristales metálicos",
+            "Átomos aislados"
+          ]),
+          correct: q.structure,
+          hints: q.structureHints
+        },
+        {
+          question: "¿Cómo es su temperatura de fusión?",
+          options: shuffleArray(["Muy bajas", "Bajas", "Altas", "Muy altas"]),
+          correct: q.meltingPoint,
+          hints: q.meltingHints
+        },
+        {
+          question: "¿Cómo es su solubilidad en agua según 3.º de ESO?",
+          options: shuffleArray([
+            "Solubles en agua",
+            "Insolubles en agua",
+            "No se estudia en este curso"
+          ]),
+          correct: q.solubility,
+          hints: q.solubilityHints
+        },
+        {
+          question: "¿Cómo es su conductividad eléctrica y térmica?",
+          options: shuffleArray([
+            "Conducen solo fundidos o disueltos",
+            "No conducen (aislantes)",
+            "Excelentes conductores eléctricos y térmicos en sólido"
+          ]),
+          correct: q.conductivity,
+          hints: q.conductivityHints
+        },
+        {
+          question: "¿Cómo es su dureza / comportamiento mecánico?",
+          options: shuffleArray([
+            "Duros y frágiles",
+            "Blandos o gases a temperatura ambiente",
+            "Muy duros",
+            "Duros pero maleables y dúctiles"
+          ]),
+          correct: q.hardness,
+          hints: q.hardnessHints
+        }
+      ];
+    }
 
     function openHouseQuiz() {
       state.screen = "quiz";
@@ -2779,33 +2278,110 @@
       keys.right = false;
       keys.jump = false;
       keys.sprint = false;
+
       SoundFX.victory();
+      quizSteps = buildQuizSteps(state.currentSubstance);
+      currentQuizIndex = 0;
       quizCorrectCount = 0;
-<!-- ... existing ... -->
+
+      document.getElementById("quizSubstanceTitle").textContent =
+        `${state.currentSubstance.name} (${state.currentSubstance.formula})`;
+      document.getElementById("quizModal").classList.remove("hidden");
+      renderQuizStep();
+    }
+
+    function renderQuizStep() {
+      const step = quizSteps[currentQuizIndex];
+      currentWrongCount = 0;
+
+      document.getElementById("quizProgressBadge").textContent =
+        `Pregunta ${currentQuizIndex + 1} / ${quizSteps.length}`;
+      document.getElementById("quizQuestionText").textContent = step.question;
+
+      const hintBox = document.getElementById("quizHintBox");
+      if (state.mode === "Adaptado TEA/ACS" && step.hints && step.hints.length > 0) {
+        hintBox.classList.remove("hidden");
+        document.getElementById("quizHintLevel").textContent = "💡 Guía previa:";
+        document.getElementById("quizHintText").textContent = step.hints[0];
+      } else {
+        hintBox.classList.add("hidden");
+      }
+
+      const optionsDiv = document.getElementById("quizOptions");
+      optionsDiv.innerHTML = "";
+
+      step.options.forEach(optText => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-indigo-50 font-bold text-xs sm:text-sm text-slate-900 transition";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleQuizChoice(btn, optText, step, optionsDiv));
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function handleQuizChoice(buttonEl, selectedOption, step, containerEl) {
+      if (buttonEl.disabled) return;
+
       if (selectedOption === step.correct) {
         SoundFX.quizRight();
         quizCorrectCount++;
         buttonEl.classList.remove("bg-slate-50", "border-slate-300");
         buttonEl.classList.add("bg-emerald-600", "border-emerald-900", "text-white");
-<!-- ... existing ... -->
+
+        if (currentWrongCount === 0) {
+          state.quizCorrectFirstTry++;
+          state.score += 200;
+        } else {
+          state.score += 75;
+        }
+        updateHUD();
+
+        Array.from(containerEl.children).forEach(b => { b.disabled = true; });
+
+        setTimeout(() => {
+          currentQuizIndex++;
+          if (currentQuizIndex < quizSteps.length) {
+            renderQuizStep();
+          } else {
+            completeCurrentWorld();
+          }
+        }, 650);
+      } else {
+        SoundFX.quizWrong();
+        currentWrongCount++;
+        state.quizWrongAttempts++;
+        updateHUD();
+
+        buttonEl.disabled = true;
+        buttonEl.classList.remove("bg-slate-50", "border-slate-300");
+        buttonEl.classList.add("bg-red-100", "border-red-500", "text-red-900", "opacity-75");
+
+        const hintBox = document.getElementById("quizHintBox");
+        hintBox.classList.remove("hidden");
+        const hintIdx = Math.min(currentWrongCount - 1, (step.hints || []).length - 1);
+        document.getElementById("quizHintLevel").textContent = `💡 Pista ${currentWrongCount}:`;
+        document.getElementById("quizHintText").textContent =
+          (step.hints && step.hints[hintIdx]) || "Revisa la Tabla Periódica y vuelve a intentarlo.";
+      }
+    }
+
     function completeCurrentWorld() {
       document.getElementById("quizModal").classList.add("hidden");
-
-      // Efecto aniquilador: si no alcanza el umbral mínimo (6/8), suspende el test y vuelve al inicio del mundo
       const passedQuiz = quizCorrectCount >= SPEED_CONFIG.quizMinCorrectToPass;
+
       if (!passedQuiz) {
         if (state.mode === "Adaptado TEA/ACS") {
           state.screen = "playing";
-          showToast(`🧩 Has acertado ${quizCorrectCount}/${quizSteps.length}. Repasamos el mundo con calma para volver a intentarlo.`, 3400);
+          showToast(
+            `🧩 Has acertado ${quizCorrectCount}/${quizSteps.length}. Repasamos el mundo con calma para intentarlo de nuevo.`,
+            3400
+          );
           buildWorldLevel(state.currentWorldIndex, { preserveInventory: true, keepPower: true });
-          document.getElementById("hud").classList.remove("hidden");
-          document.getElementById("touchControls").classList.remove("hidden");
           return;
         }
 
         state.screen = "playing";
-        document.getElementById("hud").classList.remove("hidden");
-        document.getElementById("touchControls").classList.remove("hidden");
         loseLifeOrHandleOutOfLives(
           `💥 ¡Efecto aniquilador! Solo acertaste ${quizCorrectCount}/${quizSteps.length} (mínimo ${SPEED_CONFIG.quizMinCorrectToPass}/8).`,
           { forceResetMission: true }
@@ -2815,27 +2391,51 @@
 
       state.worldsCompleted[state.currentWorldIndex] = true;
       state.score += 500;
+      state.checkpointReached = false;
+      state.checkpointInventory = {};
+      updateHUD();
 
       if (state.currentWorldIndex < WORLDS_CONFIG.length - 1) {
         state.currentWorldIndex++;
         state.screen = "playing";
-        showToast(`🌟 ¡Mundo superado (${quizCorrectCount}/${quizSteps.length})! Avanzando al ${WORLDS_CONFIG[state.currentWorldIndex].name}`, 3200);
+        showToast(
+          `🌟 ¡Mundo superado (${quizCorrectCount}/${quizSteps.length})! Avanzando al ${WORLDS_CONFIG[state.currentWorldIndex].name}.`,
+          3200
+        );
         buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: true });
       } else {
         finishGame(true);
       }
     }
-<!-- ... existing ... -->
+
+    function finishGame(completedAll) {
+      state.screen = "end";
+      document.getElementById("hud").classList.add("hidden");
+      document.getElementById("touchControls").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+
+      document.getElementById("endBadge").textContent = completedAll
+        ? "¡MISIÓN COMPLETADA!"
+        : "SESIÓN FINALIZADA";
+      document.getElementById("endTitle").textContent = completedAll
+        ? "DIPLOMA DE QUÍMICA 3.º ESO"
+        : "RESUMEN DE PARTIDA";
+      document.getElementById("endSubtitle").textContent = completedAll
+        ? "Has superado los 3 mundos y analizado sus propiedades."
+        : "Puedes volver a intentarlo cuando quieras.";
+
       document.getElementById("endStudent").textContent = `${state.initials} • ${state.course}`;
       document.getElementById("endMode").textContent =
         `${state.mode}${state.usedContinue ? ` (Continuó x${state.continueCount})` : ""}`;
       document.getElementById("endWorlds").textContent =
         `M1: ${state.worldsCompleted[0] ? "✅" : "❌"} | M2: ${state.worldsCompleted[1] ? "✅" : "❌"} | M3: ${state.worldsCompleted[2] ? "✅" : "❌"}`;
       document.getElementById("endQuizStats").textContent =
-        `${state.quizCorrectFirstTry} aciertos a la 1ª / ${state.quizWrongAttempts} fallos`;
+        `${state.quizCorrectFirstTry} a la 1.ª / ${state.quizWrongAttempts} fallos`;
       document.getElementById("endScore").textContent = `${state.score} PTS`;
 
-      const code = `${state.initials.replace(/[^A-Z0-9]/gi, "")}-${state.worldsCompleted.filter(Boolean).length}W-${state.score}${state.usedContinue ? "-C" : ""}`;
+      const cleanInit = state.initials.replace(/[^A-Z0-9]/gi, "").toUpperCase() || "ALU";
+      const worldsCount = state.worldsCompleted.filter(Boolean).length;
+      const code = `${cleanInit}-${worldsCount}W-${state.score}${state.usedContinue ? "-C" : ""}`;
       document.getElementById("verificationCode").textContent = code;
 
       const payload = {
@@ -2850,9 +2450,76 @@
         mundo2Superado: state.worldsCompleted[1],
         mundo3Superado: state.worldsCompleted[2],
         aciertosCuestionarios: state.quizCorrectFirstTry,
-        fallosCuestionarios: state.quizWrongAttempts
+        fallosCuestionarios: state.quizWrongAttempts,
+        codigoVerificacion: code
       };
-<!-- ... existing ... -->
+
+      const statusEl = document.getElementById("sheetsStatusText");
+      if (!GOOGLE_SCRIPT_URL) {
+        statusEl.textContent = "Registro local listo (GOOGLE_SCRIPT_URL no configurada).";
+      } else {
+        statusEl.textContent = "Enviando resultados a Google Sheets...";
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        })
+          .then(() => {
+            statusEl.textContent = "✅ Resultados enviados a Google Sheets.";
+          })
+          .catch(() => {
+            statusEl.textContent = "⚠️ No se pudo enviar; conserva tu código de verificación.";
+          });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. EVENTOS DE UI, TECLADO, TÁCTIL Y BUCLE PRINCIPAL
+     * ============================================================================
+     */
+    function syncModeCards() {
+      const selectedMode = document.querySelector('input[name="gameMode"]:checked')?.value || "Estándar 3.º ESO";
+      const cardStd = document.getElementById("cardModeStandard");
+      const cardTea = document.getElementById("cardModeTEA");
+
+      if (selectedMode === "Adaptado TEA/ACS") {
+        cardTea.classList.remove("border-slate-300", "bg-slate-50");
+        cardTea.classList.add("border-amber-600", "bg-amber-50");
+        cardStd.classList.remove("border-indigo-600", "bg-indigo-50");
+        cardStd.classList.add("border-slate-300", "bg-slate-50");
+      } else {
+        cardStd.classList.remove("border-slate-300", "bg-slate-50");
+        cardStd.classList.add("border-indigo-600", "bg-indigo-50");
+        cardTea.classList.remove("border-amber-600", "bg-amber-50");
+        cardTea.classList.add("border-slate-300", "bg-slate-50");
+      }
+    }
+
+    document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
+      radio.addEventListener("change", syncModeCards);
+    });
+
+    function startNewGame() {
+      SoundFX.init();
+      const initialsInput = document.getElementById("inputInitials").value.trim().toUpperCase();
+      const courseInput = document.getElementById("inputCourse").value.trim();
+      const errEl = document.getElementById("startError");
+
+      if (!initialsInput || !courseInput) {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      const selectedMode = document.querySelector('input[name="gameMode"]:checked')?.value || "Estándar 3.º ESO";
+      const selectedSpeed = document.getElementById("startSpeedSelect").value || "tranquila";
+
+      state.initials = initialsInput;
+      state.course = courseInput;
+      state.mode = selectedMode;
+      state.speedPreset = selectedSpeed;
       state.score = 0;
       state.lives = 3;
       state.usedContinue = false;
@@ -2862,19 +2529,49 @@
       state.worldsCompleted = [false, false, false];
       state.quizCorrectFirstTry = 0;
       state.quizWrongAttempts = 0;
-      setPlayerPower("normal");
+      state.checkpointReached = false;
+      state.checkpointInventory = {};
       state.screen = "playing";
 
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("continueModal").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("touchControls").classList.remove("hidden");
 
-      renderPeriodicTable();
+      resizeCanvas();
+      setPlayerPower("normal");
       buildWorldLevel(0, { preserveInventory: false, keepPower: false });
+    }
+
+    document.getElementById("btnStartGame").addEventListener("click", startNewGame);
+    document.getElementById("btnStartPeriodic").addEventListener("click", () => {
+      SoundFX.init();
+      renderPeriodicTable();
+      document.getElementById("periodicModal").classList.remove("hidden");
+    });
+    document.getElementById("btnClosePeriodic").addEventListener("click", togglePeriodicModal);
+    document.getElementById("btnPeriodicTable").addEventListener("click", togglePeriodicModal);
+    document.getElementById("btnQuizPeriodic").addEventListener("click", () => {
+      renderPeriodicTable();
+      document.getElementById("periodicModal").classList.remove("hidden");
     });
 
-    // Continuar en el mundo actual tras quedarse sin vidas (conservando progreso y puntos)
+    document.getElementById("hudSpeedSelect").addEventListener("change", e => {
+      state.speedPreset = e.target.value;
+      const newEnemySpeed = getEnemySpeed();
+      levelData.enemies.forEach(en => {
+        const dir = en.vx >= 0 ? 1 : -1;
+        en.vx = dir * newEnemySpeed;
+      });
+      showToast(`Velocidad ajustada a ${e.target.value}.`, 1800);
+    });
+
+    document.getElementById("btnToggleMute").addEventListener("click", () => {
+      const isMuted = SoundFX.toggleMute();
+      document.getElementById("btnToggleMute").textContent = isMuted ? "🔇" : "🔊";
+    });
+
     document.getElementById("btnContinueWorld").addEventListener("click", () => {
       SoundFX.init();
       state.usedContinue = true;
@@ -2886,11 +2583,10 @@
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("touchControls").classList.remove("hidden");
 
-      showToast("▶ ¡Continuas en el mundo actual con 3 vidas! ¡A por el final!", 2800);
-      buildWorldLevel(state.currentWorldIndex, { preserveInventory: false, keepPower: false });
+      showToast("▶ ¡Continuas en el mundo actual con 3 vidas!", 2600);
+      buildWorldLevel(state.currentWorldIndex, { preserveInventory: state.checkpointReached, keepPower: false });
     });
 
-    // Reiniciar partida completa desde cero
     document.getElementById("btnRestartFromZero").addEventListener("click", () => {
       document.getElementById("continueModal").classList.add("hidden");
       document.getElementById("startScreen").classList.remove("hidden");
@@ -2902,57 +2598,61 @@
       document.getElementById("startScreen").classList.remove("hidden");
       state.screen = "start";
     });
-<!-- ... existing ... -->
+
+    window.addEventListener("resize", resizeCanvas);
+
     window.addEventListener("keydown", e => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
         if (state.screen === "playing") e.preventDefault();
         keys.jump = true;
       }
-      // Sprint estilo Mario: Z o Control
-      if (e.key === "z" || e.key === "Z" || e.key === "Control") {
+      if (e.code === "KeyZ" || e.code === "ControlLeft" || e.code === "ControlRight" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
         keys.sprint = true;
       }
-      // Disparo sin conflictos con Mayúsculas/StickyKeys: AltGr (code === "AltRight") o tecla X
-      if ((e.code === "AltRight" || e.key === "x" || e.key === "X") && state.screen === "playing") {
+      if ((e.code === "AltRight" || e.code === "KeyX") && state.screen === "playing") {
         e.preventDefault();
         shootFireball();
       }
-      if ((e.key === "t" || e.key === "T") && (state.screen === "playing" || state.screen === "paused")) {
+      if (e.code === "KeyT" && (state.screen === "playing" || state.screen === "paused")) {
+        e.preventDefault();
         togglePeriodicModal();
       }
     });
 
     window.addEventListener("keyup", e => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") keys.jump = false;
-      if (e.key === "z" || e.key === "Z" || e.key === "Control") keys.sprint = false;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") keys.jump = false;
+      if (e.code === "KeyZ" || e.code === "ControlLeft" || e.code === "ControlRight" || e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        keys.sprint = false;
+      }
     });
 
-    function bindTouchButton(btnId, keyName) {
+    function bindHoldButton(btnId, keyName) {
       const btn = document.getElementById(btnId);
-      const start = e => {
+      if (!btn) return;
+      const press = e => {
         e.preventDefault();
         keys[keyName] = true;
       };
-      const end = e => {
+      const release = e => {
         e.preventDefault();
         keys[keyName] = false;
       };
-      btn.addEventListener("touchstart", start, { passive: false });
-      btn.addEventListener("touchend", end, { passive: false });
-      btn.addEventListener("touchcancel", end, { passive: false });
-      btn.addEventListener("mousedown", start);
-      btn.addEventListener("mouseup", end);
-      btn.addEventListener("mouseleave", end);
+      btn.addEventListener("touchstart", press, { passive: false });
+      btn.addEventListener("touchend", release, { passive: false });
+      btn.addEventListener("touchcancel", release, { passive: false });
+      btn.addEventListener("mousedown", press);
+      btn.addEventListener("mouseup", release);
+      btn.addEventListener("mouseleave", release);
     }
 
-    bindTouchButton("btnLeft", "left");
-    bindTouchButton("btnRight", "right");
-    bindTouchButton("btnSprint", "sprint");
-    bindTouchButton("btnJump", "jump");
+    bindHoldButton("btnLeft", "left");
+    bindHoldButton("btnRight", "right");
+    bindHoldButton("btnSprint", "sprint");
+    bindHoldButton("btnJump", "jump");
 
     const btnFireEl = document.getElementById("btnFire");
     btnFireEl.addEventListener("touchstart", e => {
@@ -2964,13 +2664,20 @@
       shootFireball();
     });
 
-    // Preparar nivel inicial en segundo plano y arrancar bucle principal
-    renderPeriodicTable();
-    buildWorldLevel(0);
+    let lastFrameTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      updateGame(dt);
+      drawGame();
+      requestAnimationFrame(gameLoop);
+    }
 
     window.onload = function () {
-      lastFrameTime = performance.now();
       resizeCanvas();
+      renderPeriodicTable();
+      buildWorldLevel(0, { preserveInventory: false, keepPower: false });
+      lastFrameTime = performance.now();
       requestAnimationFrame(gameLoop);
     };
   </script>
