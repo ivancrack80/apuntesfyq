@@ -1830,7 +1830,7 @@
 
       // Salto
       if (keys.jump && player.grounded) {
-        player.vy = SPEED_CONFIG.playerJumpVelocity;
+        player.vy = SPEED_CONFIG.playerJumpVelocity * 48;
         player.grounded = false;
         SoundFX.jump();
       }
@@ -1855,30 +1855,6 @@
 
       // Aplicar movimiento Y y colisiones verticales
       player.y += player.vy * dt;
-      player.grounded = false;
-        SoundFX.jump();
-      }
-
-      // Gravedad
-      player.vy += 0.56;
-      if (player.vy > 13) player.vy = 13;
-
-      // Aplicar movimiento X y colisiones horizontales con plataformas y bloques [?]
-      player.x += player.vx;
-      if (player.x < 0) player.x = 0;
-      if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
-
-      const solidObstacles = [...levelData.platforms, ...levelData.questionBlocks];
-      solidObstacles.forEach(obs => {
-        if (rectsOverlap(player, obs)) {
-          if (player.vx > 0) player.x = obs.x - player.w;
-          else if (player.vx < 0) player.x = obs.x + obs.w;
-          player.vx = 0;
-        }
-      });
-
-      // Aplicar movimiento Y y colisiones verticales
-      player.y += player.vy;
       player.grounded = false;
 
       // Colisión con plataformas
@@ -1913,8 +1889,19 @@
 
         if (rectsOverlap(player, block)) {
           if (player.vy > 0) {
+            // Aterrizar encima del bloque
             player.y = block.y - player.h;
             player.vy = 0;
+            player.grounded = true;
+          } else if (player.vy < 0) {
+            // Golpear el bloque desde abajo
+            player.y = block.y + block.h;
+            player.vy = 80;
+            if (!block.used) {
+              block.used = true;
+              block.bumpOffset = 10;
+              SoundFX.bumpBlock();
+
               // Emerge el elemento químico / ion / electrón y se desliza por las plataformas a velocidad moderada
               const dir = player.x + player.w / 2 < block.x + block.w / 2 ? 1 : -1;
               levelData.spawnedItems.push({
@@ -2042,6 +2029,32 @@
         state.floatingTexts[i].y -= 48 * dt;
         state.floatingTexts[i].life--;
         if (state.floatingTexts[i].life <= 0) state.floatingTexts.splice(i, 1);
+      }
+    }
+
+    /**
+     * Gestiona caída por precipicio o golpe con enemigo (adaptado para TEA/ACS).
+     */
+    function handlePlayerFallOrHit(reasonMsg) {
+      if (state.mode === "Adaptado TEA/ACS") {
+        // Reaparición segura sin perder vidas
+        player.x = state.lastSafePos.x;
+        player.y = state.lastSafePos.y - 10;
+        player.vx = 0;
+        player.vy = 0;
+        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
+        return;
+      }
+
+      SoundFX.hurt();
+      state.lives--;
+      updateHUD();
+
+      if (state.lives <= 0) {
+        finishGame(false);
+      } else {
+        showToast(`${reasonMsg} Pierdes 1 vida. Reiniciando mundo...`, 2800);
+        buildWorldLevel(state.currentWorldIndex);
       }
     }
 
@@ -2241,6 +2254,11 @@
         ctx.font = "bold 13px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(ft.text, ft.x + 16, ft.y);
+      });
+
+      ctx.restore();
+    }
+
     function gameLoop(now = performance.now()) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
@@ -2607,6 +2625,19 @@
         rapida: "🚀 Velocidad Rápida activada"
       };
       showToast(labels[state.speedPreset] || "Velocidad actualizada", 1800);
+    });
+
+    // Controles de Teclado
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") {
+        if (state.screen === "playing") e.preventDefault();
+        keys.jump = true;
+      }
+      if ((e.key === "t" || e.key === "T") && (state.screen === "playing" || state.screen === "paused")) {
+        togglePeriodicModal();
+      }
     });
 
     window.addEventListener("keyup", e => {
