@@ -249,7 +249,7 @@
           <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold block">🏠 LABORATORIO DE ANÁLISIS</span>
           <h2 id="quizSubstanceTitle" class="text-base sm:text-lg font-extrabold">Dicloruro de calcio (CaCl₂)</h2>
         </div>
-        <span id="quizProgressBadge" class="bg-indigo-700 px-3 py-1 rounded-lg text-xs font-bold border border-indigo-400">Pregunta 1 / 7</span>
+        <span id="quizProgressBadge" class="bg-indigo-700 px-3 py-1 rounded-lg text-xs font-bold border border-indigo-400">Pregunta 1 / 8</span>
       </div>
 
       <!-- Enunciado de la pregunta actual -->
@@ -337,44 +337,34 @@
     /**
      * ============================================================================
      * CONFIGURACIÓN CENTRALIZADA DE VELOCIDADES (PX/SEGUNDO Y FÍSICA)
-     * Modifica estos valores o el multiplicador de cada perfil para ajustar el ritmo
-     * del juego desde un único lugar. Con dt normalizado a 60 FPS (dt * 60):
-     *   - 72 px/s equivale a 1.2 px por frame a 60 FPS.
-     *   - 110 px/s equivale a ~1.83 px por frame a 60 FPS.
      * ============================================================================
      */
     const SPEED_CONFIG = {
       defaultPreset: "tranquila", // "tranquila" | "estandar" | "rapida"
-      playerMoveSpeedPxPerSec: 230, // Velocidad horizontal del personaje (~3.83 px/frame a 60 FPS)
-      playerJumpVelocity: -12.2,    // Impulso vertical de salto (negativo sube)
-      gravityPxPerSec2: 1850,      // Aceleración de gravedad controlada
-      itemSlideSpeedPxPerSec: {    // Velocidad horizontal al deslizarse tras salir de [?]
-        tranquila: 72,             // ~72 px/s (~1.2 px/frame): cómodo para atrapar antes del precipicio
-        estandar: 110,             // ~110 px/s (~1.83 px/frame)
-        rapida: 155                // ~155 px/s (~2.58 px/frame)
+      playerMoveSpeedPxPerSec: 230,
+      playerJumpVelocity: -12.2,
+      gravityPxPerSec2: 1850,
+      itemSlideSpeedPxPerSec: {
+        tranquila: 72,
+        estandar: 110,
+        rapida: 155
       },
-      enemyPatrolSpeedPxPerSec: {  // Velocidad de patrulla de los enemigos en Modo Estándar
-        tranquila: 52,             // ~52 px/s (~0.87 px/frame)
-        estandar: 82,              // ~82 px/s (~1.37 px/frame)
-        rapida: 120                // ~120 px/s (~2.0 px/frame)
+      enemyPatrolSpeedPxPerSec: {
+        tranquila: 52,
+        estandar: 82,
+        rapida: 120
       },
-      presetMultipliers: {         // Multiplicador aplicado a movimiento/caída según perfil
+      presetMultipliers: {
         tranquila: 0.92,
         estandar: 1.0,
         rapida: 1.15
       }
     };
 
-    /**
-     * Obtiene la velocidad en px/s de los elementos/iones/electrones según el perfil activo.
-     */
     function getItemSlideSpeed(preset = state.speedPreset) {
       return SPEED_CONFIG.itemSlideSpeedPxPerSec[preset] || SPEED_CONFIG.itemSlideSpeedPxPerSec.tranquila;
     }
 
-    /**
-     * Obtiene la velocidad en px/s de los enemigos según el perfil activo.
-     */
     function getEnemySpeed(preset = state.speedPreset) {
       return SPEED_CONFIG.enemyPatrolSpeedPxPerSec[preset] || SPEED_CONFIG.enemyPatrolSpeedPxPerSec.tranquila;
     }
@@ -402,10 +392,6 @@
       { symbol: "Cu", name: "Cobre",     type: "metal",    valence: "2 e⁻", ion: "Cu²⁺", prop: "Metal rojizo, excelente conductor eléctrico." }
     ];
 
-    /**
-     * Definición de las sustancias objetivo aleatorias para cada uno de los 3 mundos.
-     * Cada mundo tiene su propio pool de bloques [?] con posiciones fijas.
-     */
     const WORLDS_CONFIG = [
       {
         id: 1,
@@ -415,7 +401,6 @@
         groundColor: "#b45309",
         grassColor: "#16a34a",
         brickColor: "#c2410c",
-        // 20 bloques [?] fijos en el mapa (sueltan IONES + algunos Carbonos para 1UP)
         blockPool: [
           { label: "Ca²⁺", base: "Ca", type: "metal" },
           { label: "Cl⁻",  base: "Cl", type: "nonmetal" },
@@ -729,7 +714,6 @@
         groundColor: "#475569",
         grassColor: "#059669",
         brickColor: "#7c2d12",
-        // 20 bloques [?] fijos (sueltan ÁTOMOS NEUTROS)
         blockPool: [
           { label: "O",  base: "O",  type: "nonmetal" },
           { label: "H",  base: "H",  type: "nonmetal" },
@@ -1155,7 +1139,6 @@
         groundColor: "#334155",
         grassColor: "#0284c7",
         brickColor: "#4f46e5",
-        // 20 bloques [?] fijos (sueltan CATIONES METÁLICOS y ELECTRONES LIBRES e⁻ + Carbono 1UP)
         blockPool: [
           { label: "Na⁺",  base: "Na", type: "metal" },
           { label: "e⁻",   base: "e",  type: "electron" },
@@ -1481,7 +1464,7 @@
       initials: "",
       course: "",
       mode: "Estándar", // "Estándar" | "Adaptado TEA/ACS"
-      speedPreset: SPEED_CONFIG.defaultPreset, // "tranquila" | "estandar" | "rapida"
+      speedPreset: SPEED_CONFIG.defaultPreset,
       score: 0,
       lives: 3,
       carbonCount: 0,
@@ -1496,14 +1479,10 @@
       floatingTexts: []
     };
 
-    // Referencias DOM
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Teclado e inputs
     const keys = { left: false, right: false, jump: false };
-
-    // Control de tiempo delta (dt) para velocidades estables en px/s
     let lastFrameTime = performance.now();
 
     /**
@@ -1512,14 +1491,14 @@
      * ============================================================================
      */
     const LEVEL_WIDTH = 3800;
-    const GROUND_Y_OFFSET = 90; // Altura del suelo desde el fondo del canvas
+    const GROUND_Y_OFFSET = 90;
 
     let levelData = {
       platforms: [],
       questionBlocks: [],
       enemies: [],
       spawnedItems: [],
-      house: { x: 3560, y: 0, w: 120, h: 130 }
+      house: { x: 3560, y: 0, w: 130, h: 130 }
     };
 
     const player = {
@@ -1547,15 +1526,10 @@
       return canvas.height - GROUND_Y_OFFSET;
     }
 
-    /**
-     * Construye la geometría del mundo actual con 20 bloques [?] en posiciones fijas,
-     * plataformas elevadas, precipicios y enemigos patrullando.
-     */
     function buildWorldLevel(worldIdx) {
       const world = WORLDS_CONFIG[worldIdx];
       const groundY = getGroundY();
 
-      // Elegir una sustancia aleatoria de este mundo para el alumno
       const randomSub = world.substances[Math.floor(Math.random() * world.substances.length)];
       state.currentSubstance = randomSub;
       state.inventory = {};
@@ -1563,7 +1537,6 @@
         state.inventory[k] = 0;
       });
 
-      // Resetear jugador
       player.x = 80;
       player.y = groundY - player.h - 10;
       player.vx = 0;
@@ -1573,7 +1546,6 @@
       state.cameraX = 0;
       state.lastSafePos = { x: 80, y: groundY - player.h - 10 };
 
-      // Segmentos de suelo con precipicios (huecos entre segmentos)
       const groundSegments = [
         { x: 0,    w: 760 },
         { x: 880,  w: 680 },
@@ -1590,24 +1562,22 @@
         type: "ground"
       }));
 
-      // Plataformas elevadas de ladrillo / piedra
       const elevated = [
         { x: 240,  y: groundY - 115, w: 140, h: 26 },
         { x: 520,  y: groundY - 140, w: 160, h: 26 },
-        { x: 770,  y: groundY - 95,  w: 90,  h: 24 }, // Puente sobre precipicio 1
+        { x: 770,  y: groundY - 95,  w: 90,  h: 24 },
         { x: 1020, y: groundY - 125, w: 180, h: 26 },
         { x: 1320, y: groundY - 180, w: 150, h: 26 },
-        { x: 1580, y: groundY - 95,  w: 95,  h: 24 }, // Puente sobre precipicio 2
+        { x: 1580, y: groundY - 95,  w: 95,  h: 24 },
         { x: 1840, y: groundY - 120, w: 200, h: 26 },
         { x: 2150, y: groundY - 175, w: 170, h: 26 },
-        { x: 2430, y: groundY - 95,  w: 95,  h: 24 }, // Puente sobre precipicio 3
+        { x: 2430, y: groundY - 95,  w: 95,  h: 24 },
         { x: 2700, y: groundY - 130, w: 190, h: 26 },
         { x: 2990, y: groundY - 185, w: 150, h: 26 },
-        { x: 3180, y: groundY - 95,  w: 85,  h: 24 }  // Puente sobre precipicio 4
+        { x: 3180, y: groundY - 95,  w: 85,  h: 24 }
       ];
       elevated.forEach(p => platforms.push({ ...p, type: "brick" }));
 
-      // 20 Bloques [?] fijos distribuidos a lo largo del mundo
       const blockCoords = [
         { x: 200,  y: groundY - 115 },
         { x: 395,  y: groundY - 115 },
@@ -1643,7 +1613,6 @@
         itemData: world.blockPool[idx % world.blockPool.length]
       }));
 
-      // Enemigos retro patrullando plataformas (desactivados en Modo Adaptado TEA/ACS)
       const baseEnemySpeed = getEnemySpeed();
       const enemies = state.mode === "Adaptado TEA/ACS" ? [] : [
         { x: 430,  y: groundY - 34, w: 34, h: 34, vx: -baseEnemySpeed, minX: 300,  maxX: 720,  alive: true },
@@ -1685,6 +1654,7 @@
     function updateHUD() {
       const world = WORLDS_CONFIG[state.currentWorldIndex];
       const sub = state.currentSubstance;
+      if (!world || !sub) return;
 
       document.getElementById("hudWorldName").textContent = world.name;
       document.getElementById("hudPlayerInfo").textContent = `${state.initials} • ${state.course} (${state.mode})`;
@@ -1694,7 +1664,6 @@
       document.getElementById("hudTargetName").textContent = sub.name;
       document.getElementById("hudScore").textContent = String(state.score).padStart(4, "0");
 
-      // Fichas de inventario requerido
       const invContainer = document.getElementById("hudInventory");
       invContainer.innerHTML = "";
       let allCollected = true;
@@ -1714,7 +1683,6 @@
         invContainer.appendChild(badge);
       });
 
-      // Actualizar guía visual paso a paso para TEA / ACS
       const teaBanner = document.getElementById("teaBanner");
       if (state.mode === "Adaptado TEA/ACS") {
         teaBanner.classList.remove("hidden");
@@ -1766,7 +1734,6 @@
       const sub = state.currentSubstance;
       const label = item.label;
 
-      // Comprobar si es Carbono (C) para el bonus 1UP (cada 3 átomos de C)
       if (item.base === "C") {
         state.carbonCount++;
         if (state.carbonCount >= 3) {
@@ -1778,7 +1745,6 @@
         }
       }
 
-      // Comprobar si forma parte de la sustancia objetivo
       if (sub.requirements[label] !== undefined) {
         const current = state.inventory[label] || 0;
         const needed = sub.requirements[label];
@@ -1788,25 +1754,24 @@
           SoundFX.collectGood();
           addFloatingText(player.x, player.y - 10, `+1 ${label}`, "#38bdf8");
 
-          // Comprobar si ya tiene todos los componentes
           const complete = Object.entries(sub.requirements).every(([k, n]) => (state.inventory[k] || 0) >= n);
           if (complete) {
             showToast(`✅ ¡Componentes completos para ${sub.name}! Avanza hasta CASA al final del nivel.`, 3500);
           }
         } else {
-          // Ya tenía suficientes de ese ion/átomo -> puntos extra
           state.score += 100;
           SoundFX.collectBonus();
           addFloatingText(player.x, player.y - 10, "+100 PTS EXTRA", "#fbbf24");
         }
       } else {
-        // Elemento no necesario para esta fórmula -> puntos extra
         state.score += 100;
         SoundFX.collectBonus();
         addFloatingText(player.x, player.y - 10, `+100 PTS (${label})`, "#fbbf24");
       }
 
       updateHUD();
+    }
+
     function updateGame(dt) {
       if (state.screen !== "playing") return;
 
@@ -1839,7 +1804,7 @@
       player.vy += gravity * dt;
       if (player.vy > 760) player.vy = 760;
 
-      // Aplicar movimiento X y colisiones horizontales con plataformas y bloques [?]
+      // Movimiento X y colisiones horizontales
       player.x += player.vx * dt;
       if (player.x < 0) player.x = 0;
       if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
@@ -1853,18 +1818,16 @@
         }
       });
 
-      // Aplicar movimiento Y y colisiones verticales
+      // Movimiento Y y colisiones verticales
       player.y += player.vy * dt;
       player.grounded = false;
 
-      // Colisión con plataformas
       levelData.platforms.forEach(plat => {
         if (rectsOverlap(player, plat)) {
           if (player.vy > 0) {
             player.y = plat.y - player.h;
             player.vy = 0;
             player.grounded = true;
-            // Guardar posición segura si está bien apoyado
             if (player.x > plat.x + 15 && player.x + player.w < plat.x + plat.w - 15) {
               state.lastSafePos = { x: player.x, y: player.y };
             }
@@ -1875,11 +1838,10 @@
         }
       });
 
-      // Colisión con bloques [?] (especialmente golpeándolos desde abajo)
+      // Colisión con bloques [?] (golpe desde abajo o aterrizaje arriba)
       levelData.questionBlocks.forEach(block => {
         if (block.bumpOffset > 0) block.bumpOffset = Math.max(0, block.bumpOffset - 1.5);
 
-        // Reactivar bloque si su elemento cayó por un precipicio
         if (block.used && block.respawnTimer > 0) {
           block.respawnTimer--;
           if (block.respawnTimer === 0) {
@@ -1889,12 +1851,10 @@
 
         if (rectsOverlap(player, block)) {
           if (player.vy > 0) {
-            // Aterrizar encima del bloque
             player.y = block.y - player.h;
             player.vy = 0;
             player.grounded = true;
           } else if (player.vy < 0) {
-            // Golpear el bloque desde abajo
             player.y = block.y + block.h;
             player.vy = 80;
             if (!block.used) {
@@ -1902,7 +1862,6 @@
               block.bumpOffset = 10;
               SoundFX.bumpBlock();
 
-              // Emerge el elemento químico / ion / electrón y se desliza por las plataformas a velocidad moderada
               const dir = player.x + player.w / 2 < block.x + block.w / 2 ? 1 : -1;
               levelData.spawnedItems.push({
                 blockId: block.id,
@@ -1921,17 +1880,15 @@
         }
       });
 
-      // 2. Actualizar elementos químicos que salieron de los bloques [?] (se deslizan y caen por precipicios)
+      // 2. Actualizar elementos químicos que salieron de los bloques [?]
       for (let i = levelData.spawnedItems.length - 1; i >= 0; i--) {
         const it = levelData.spawnedItems[i];
         it.vy += gravity * 0.78 * dt;
         if (it.vy > 600) it.vy = 600;
-        // Mantener velocidad horizontal sincronizada con el selector activo
         const dirSign = it.vx >= 0 ? 1 : -1;
         it.vx = dirSign * itemSlideSpeed;
 
         it.x += it.vx * dt;
-        // Rebotar en paredes laterales de bloques o elevaciones
         solidObstacles.forEach(obs => {
           if (rectsOverlap(it, obs)) {
             if (it.vx > 0) it.x = obs.x - it.w;
@@ -1950,14 +1907,12 @@
           }
         });
 
-        // ¿Lo atrapó el jugador?
         if (rectsOverlap(player, it)) {
           handlePlayerCollectItem(it);
           levelData.spawnedItems.splice(i, 1);
           continue;
         }
 
-        // ¿Cayó por un precipicio? Si se pierde, reactivamos su bloque [?] tras ~3.5 seg para evitar bloqueos
         if (it.y > canvas.height + 40) {
           const originBlock = levelData.questionBlocks.find(b => b.id === it.blockId);
           if (originBlock) {
@@ -1982,7 +1937,6 @@
         }
 
         if (rectsOverlap(player, en)) {
-          // Si el jugador cae encima del enemigo, lo elimina (estilo Mario Bros)
           if (player.vy > 0 && player.y + player.h - player.vy * dt <= en.y + 14) {
             en.alive = false;
             player.vy = -8.5 * 60;
@@ -2009,7 +1963,6 @@
         if (complete) {
           openHouseQuiz();
         } else {
-          // Recordar qué falta sin bloquear ni dañar
           const pending = Object.entries(sub.requirements)
             .filter(([k, n]) => (state.inventory[k] || 0) < n)
             .map(([k, n]) => `${n - (state.inventory[k] || 0)} ${k}`)
@@ -2019,7 +1972,7 @@
         }
       }
 
-      // 6. Actualizar cámara suave centrada en el jugador
+      // 6. Cámara suave
       const targetCamX = player.x - canvas.width * 0.35;
       state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.2);
       state.cameraX = Math.max(0, Math.min(LEVEL_WIDTH - canvas.width, state.cameraX));
@@ -2032,12 +1985,8 @@
       }
     }
 
-    /**
-     * Gestiona caída por precipicio o golpe con enemigo (adaptado para TEA/ACS).
-     */
     function handlePlayerFallOrHit(reasonMsg) {
       if (state.mode === "Adaptado TEA/ACS") {
-        // Reaparición segura sin perder vidas
         player.x = state.lastSafePos.x;
         player.y = state.lastSafePos.y - 10;
         player.vx = 0;
@@ -2064,18 +2013,16 @@
      * ============================================================================
      */
     function drawGame() {
-      const world = WORLDS_CONFIG[state.currentWorldIndex];
+      const world = WORLDS_CONFIG[state.currentWorldIndex] || WORLDS_CONFIG[0];
       const w = canvas.width;
       const h = canvas.height;
 
-      // Cielo degradado según el mundo
       const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
       skyGrad.addColorStop(0, world.skyTop);
       skyGrad.addColorStop(1, world.skyBottom);
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Nubes / montañas decorativas de fondo con parallax suave
       ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
       for (let i = 0; i < 12; i++) {
         const cx = ((i * 420 - state.cameraX * 0.35) % (w + 300)) - 100;
@@ -2090,14 +2037,13 @@
       ctx.save();
       ctx.translate(-Math.floor(state.cameraX), 0);
 
-      // 1. Dibujar plataformas y suelo
+      // 1. Plataformas y suelo
       levelData.platforms.forEach(plat => {
         if (plat.x + plat.w < state.cameraX - 50 || plat.x > state.cameraX + w + 50) return;
 
         if (plat.type === "ground") {
           ctx.fillStyle = world.groundColor;
           ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-          // Capa superior de hierba/superficie
           ctx.fillStyle = world.grassColor;
           ctx.fillRect(plat.x, plat.y, plat.w, 16);
           ctx.fillStyle = "#0f172a";
@@ -2108,7 +2054,6 @@
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 2;
           ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
-          // Detalle de ladrillos
           for (let bx = plat.x + 24; bx < plat.x + plat.w; bx += 24) {
             ctx.beginPath();
             ctx.moveTo(bx, plat.y);
@@ -2118,15 +2063,14 @@
         }
       });
 
-      // 2. Dibujar CASA / LABORATORIO al final del mundo
+      // 2. CASA / LABORATORIO al final del mundo
       const house = levelData.house;
-      // Cuerpo de la casa
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(house.x + 15, house.y + 45, house.w - 30, house.h - 45);
       ctx.strokeStyle = "#0f172a";
       ctx.lineWidth = 3;
       ctx.strokeRect(house.x + 15, house.y + 45, house.w - 30, house.h - 45);
-      // Tejado rojo estilo retro
+
       ctx.fillStyle = "#dc2626";
       ctx.beginPath();
       ctx.moveTo(house.x + 5, house.y + 48);
@@ -2135,10 +2079,10 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Puerta
+
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(house.x + house.w / 2 - 16, house.y + house.h - 48, 32, 48);
-      // Cartel "CASA / LAB"
+
       ctx.fillStyle = "#facc15";
       ctx.fillRect(house.x + 20, house.y + 52, house.w - 40, 20);
       ctx.fillStyle = "#0f172a";
@@ -2146,7 +2090,7 @@
       ctx.textAlign = "center";
       ctx.fillText("CASA • LAB", house.x + house.w / 2, house.y + 66);
 
-      // 3. Dibujar los 20 Bloques [?]
+      // 3. Bloques [?]
       levelData.questionBlocks.forEach(block => {
         if (block.x + block.w < state.cameraX - 50 || block.x > state.cameraX + w + 50) return;
 
@@ -2158,21 +2102,19 @@
         ctx.lineWidth = 3;
         ctx.strokeRect(block.x, drawY, block.w, block.h);
 
-        // Tornillos de esquina pixel-art
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(block.x + 4, drawY + 4, 3, 3);
         ctx.fillRect(block.x + block.w - 7, drawY + 4, 3, 3);
         ctx.fillRect(block.x + 4, drawY + block.h - 7, 3, 3);
         ctx.fillRect(block.x + block.w - 7, drawY + block.h - 7, 3, 3);
 
-        // Símbolo ?
         ctx.fillStyle = block.used ? "#475569" : "#ffffff";
         ctx.font = "bold 20px 'Press Start 2P', monospace";
         ctx.textAlign = "center";
         ctx.fillText(block.used ? "·" : "?", block.x + block.w / 2 + 1, drawY + 28);
       });
 
-      // 4. Dibujar Elementos Químicos / Iones / Electrones emergidos
+      // 4. Elementos Químicos / Iones / Electrones emergidos
       levelData.spawnedItems.forEach(it => {
         const bg = it.type === "metal" ? "#2563eb" :
                    it.type === "nonmetal" ? "#ea580c" :
@@ -2194,10 +2136,9 @@
         ctx.fillText(it.label, it.x + it.w / 2, it.y + 20);
       });
 
-      // 5. Dibujar Enemigos retro (Modo Estándar)
+      // 5. Enemigos retro
       levelData.enemies.forEach(en => {
         if (!en.alive) return;
-        // Cuerpo estilo Goomba / Átomo inestable
         ctx.fillStyle = "#7f1d1d";
         ctx.beginPath();
         ctx.arc(en.x + en.w / 2, en.y + 16, 16, Math.PI, 0);
@@ -2209,13 +2150,11 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // Pies animados
         const step = Math.floor(Date.now() / 150) % 2 === 0 ? 2 : -2;
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(en.x + 4 + step, en.y + 26, 10, 8);
         ctx.fillRect(en.x + en.w - 14 - step, en.y + 26, 10, 8);
 
-        // Ojos enfadados
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(en.x + 9, en.y + 11, 5, 7);
         ctx.fillRect(en.x + 20, en.y + 11, 5, 7);
@@ -2224,31 +2163,30 @@
         ctx.fillRect(en.x + 21, en.y + 13, 2, 4);
       });
 
-      // 6. Dibujar al Jugador (Científico Retro)
+      // 6. Jugador (Científico Retro)
       ctx.save();
-      // Gorra roja retro
       ctx.fillStyle = "#dc2626";
       ctx.fillRect(player.x + 4, player.y, player.w - 8, 10);
       ctx.fillRect(player.facing === 1 ? player.x + 8 : player.x + 2, player.y + 6, player.w - 6, 4);
-      // Cara
+
       ctx.fillStyle = "#fed7aa";
       ctx.fillRect(player.x + 6, player.y + 10, player.w - 12, 12);
-      // Ojo
+
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(player.facing === 1 ? player.x + 20 : player.x + 10, player.y + 12, 3, 4);
-      // Bata de laboratorio blanca + peto azul
+
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(player.x + 4, player.y + 22, player.w - 8, 14);
       ctx.fillStyle = "#2563eb";
       ctx.fillRect(player.x + 8, player.y + 24, player.w - 16, 12);
-      // Botas
+
       ctx.fillStyle = "#451a03";
       const walkAnim = Math.abs(player.vx) > 0.4 ? Math.sin(Date.now() / 70) * 3 : 0;
       ctx.fillRect(player.x + 5, player.y + 36 + walkAnim, 10, 8);
       ctx.fillRect(player.x + player.w - 15, player.y + 36 - walkAnim, 10, 8);
       ctx.restore();
 
-      // 7. Textos flotantes de puntos / 1UP
+      // 7. Textos flotantes
       state.floatingTexts.forEach(ft => {
         ctx.fillStyle = ft.color;
         ctx.font = "bold 13px Inter, sans-serif";
@@ -2262,7 +2200,6 @@
     function gameLoop(now = performance.now()) {
       const rawDt = (now - lastFrameTime) / 1000;
       lastFrameTime = now;
-      // Limitar dt para evitar saltos bruscos si se cambia de pestaña
       const dt = Math.min(rawDt, 0.05);
 
       updateGame(dt);
@@ -2289,7 +2226,6 @@
       const sub = state.currentSubstance;
       const q = sub.quiz;
 
-      // Construir las 8 preguntas estructuradas sobre la sustancia formada
       quizSteps = [
         {
           question: `1. ¿Qué tipo de elementos químicos forman "${sub.name}"?`,
@@ -2420,7 +2356,6 @@
         }
         updateHUD();
 
-        // Deshabilitar botones temporalmente y pasar a la siguiente pregunta
         const allBtns = document.querySelectorAll("#quizOptions button");
         allBtns.forEach(b => (b.disabled = true));
 
@@ -2433,7 +2368,6 @@
           }
         }, 650);
       } else {
-        // Respuesta incorrecta -> Mostrar pista sucesiva progresiva
         SoundFX.quizWrong();
         state.quizWrongAttempts++;
         buttonEl.disabled = true;
@@ -2497,11 +2431,9 @@
         `${state.quizCorrectFirstTry} aciertos a la primera / ${state.quizWrongAttempts} fallos`;
       document.getElementById("endScore").textContent = `${state.score} PTS`;
 
-      // Generar código de verificación legible para respaldo
       const code = `${state.initials.replace(/[^A-Z0-9]/gi, "")}-${state.worldsCompleted.filter(Boolean).length}W-${state.score}`;
       document.getElementById("verificationCode").textContent = code;
 
-      // Enviar payload a Google Sheets si está configurada la URL
       const payload = {
         fecha: new Date().toISOString(),
         iniciales: state.initials,
@@ -2539,7 +2471,6 @@
      * 10. EVENTOS DE INTERFAZ, TECLADO Y CONTROLES TÁCTILES
      * ============================================================================
      */
-    // Selección visual de modo en portada
     document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
       radio.addEventListener("change", e => {
         const isTEA = e.target.value === "Adaptado TEA/ACS";
@@ -2552,7 +2483,6 @@
       });
     });
 
-    // Botón Empezar Misión
     document.getElementById("btnStartGame").addEventListener("click", () => {
       const initials = document.getElementById("inputInitials").value.trim().toUpperCase();
       const course = document.getElementById("inputCourse").value.trim();
@@ -2586,14 +2516,12 @@
       buildWorldLevel(0);
     });
 
-    // Botón Reiniciar
     document.getElementById("btnRestart").addEventListener("click", () => {
       document.getElementById("endScreen").classList.add("hidden");
       document.getElementById("startScreen").classList.remove("hidden");
       state.screen = "start";
     });
 
-    // Tabla Periódica Modal
     function togglePeriodicModal() {
       const modal = document.getElementById("periodicModal");
       if (modal.classList.contains("hidden")) {
@@ -2609,13 +2537,11 @@
     document.getElementById("btnQuizPeriodic").addEventListener("click", togglePeriodicModal);
     document.getElementById("btnClosePeriodic").addEventListener("click", togglePeriodicModal);
 
-    // Silenciar / Activar Audio
     document.getElementById("btnToggleMute").addEventListener("click", e => {
       SoundFX.muted = !SoundFX.muted;
       e.target.textContent = SoundFX.muted ? "🔇" : "🔊";
     });
 
-    // Cambiar velocidad en tiempo real desde el HUD
     document.getElementById("hudSpeedSelect").addEventListener("change", e => {
       state.speedPreset = e.target.value;
       document.getElementById("startSpeedSelect").value = e.target.value;
@@ -2627,7 +2553,6 @@
       showToast(labels[state.speedPreset] || "Velocidad actualizada", 1800);
     });
 
-    // Controles de Teclado
     window.addEventListener("keydown", e => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
@@ -2646,7 +2571,6 @@
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") keys.jump = false;
     });
 
-    // Controles Táctiles en Pantalla
     function bindTouchButton(btnId, keyName) {
       const btn = document.getElementById(btnId);
       const start = e => {
@@ -2669,7 +2593,10 @@
     bindTouchButton("btnRight", "right");
     bindTouchButton("btnJump", "jump");
 
-    // Iniciar bucle principal al cargar la ventana
+    // Preparar un nivel base inicial en segundo plano y arrancar el bucle
+    renderPeriodicTable();
+    buildWorldLevel(0);
+
     window.onload = function () {
       lastFrameTime = performance.now();
       resizeCanvas();
