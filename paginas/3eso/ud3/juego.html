@@ -63,16 +63,19 @@
   <div id="hud" class="hidden absolute top-0 left-0 w-full z-20 pointer-events-none p-2 sm:p-3 flex flex-col gap-2">
     <!-- Barra principal de estado -->
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 text-white px-3 py-2 rounded-xl border-2 border-slate-700 shadow-lg pointer-events-auto">
-      <!-- Jugador, Mundo y Vidas -->
-      <div class="flex items-center gap-3 sm:gap-4">
+      <!-- Jugador, Mundo, Vidas y Estado Potenciador -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
         <div class="flex flex-col">
           <span id="hudWorldName" class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wide">MUNDO 1: REINO IÓNICO</span>
           <span id="hudPlayerInfo" class="text-[11px] text-slate-300">J.G.M. • 3º ESO</span>
         </div>
-        <div class="flex items-center gap-1 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600" title="Vidas restantes">
+        <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600" title="Vidas restantes">
           <span id="hudLives" class="text-sm sm:text-base tracking-widest">❤️❤️❤️</span>
         </div>
-        <div class="hidden md:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600" title="Carbonos recogidos (3 = 1UP)">
+        <div id="hudPowerBadge" class="hidden sm:flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600 text-[11px] font-bold text-cyan-300" title="Estado físico del personaje">
+          <span>⚛️ Normal</span>
+        </div>
+        <div class="hidden lg:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-600" title="Carbonos recogidos (3 = 1UP)">
           <span class="text-xs font-bold text-orange-400">C (1UP):</span>
           <span id="hudCarbonCount" class="text-xs font-mono font-bold">0/3</span>
         </div>
@@ -131,12 +134,13 @@
   </div>
 
   <!-- CONTROLES TÁCTILES EN PANTALLA (Tablets / Móviles) -->
-  <div id="touchControls" class="hidden fixed bottom-4 left-0 w-full z-20 px-4 flex justify-between items-end pointer-events-none md:opacity-80">
+  <div id="touchControls" class="hidden fixed bottom-4 left-0 w-full z-20 px-4 flex justify-between items-end pointer-events-none md:opacity-85">
     <div class="flex gap-3 pointer-events-auto">
       <button id="btnLeft" class="retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800/85 border-2 border-slate-500 text-white text-2xl font-bold flex items-center justify-center active:bg-indigo-600" aria-label="Mover izquierda">◀</button>
       <button id="btnRight" class="retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-800/85 border-2 border-slate-500 text-white text-2xl font-bold flex items-center justify-center active:bg-indigo-600" aria-label="Mover derecha">▶</button>
     </div>
-    <div class="pointer-events-auto">
+    <div class="flex gap-3 pointer-events-auto">
+      <button id="btnFire" class="hidden retro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-600/95 border-2 border-amber-300 text-white text-xl font-extrabold flex items-center justify-center active:bg-orange-500" aria-label="Disparar llama espectral">🔥</button>
       <button id="btnJump" class="retro-btn px-6 h-14 sm:h-16 rounded-2xl bg-emerald-600/90 border-2 border-emerald-300 text-white text-base sm:text-lg font-extrabold flex items-center justify-center active:bg-emerald-500" aria-label="Saltar">SALTAR ▲</button>
     </div>
   </div>
@@ -146,9 +150,9 @@
   <!-- ===================================================================== -->
   <div id="startScreen" class="fixed inset-0 z-30 flex items-center justify-center bg-gradient-to-b from-sky-500 via-sky-400 to-emerald-600 p-3 sm:p-6">
     <div class="bg-white/95 backdrop-blur-md w-full max-w-2xl rounded-2xl border-4 border-slate-900 shadow-2xl p-5 sm:p-7 modal-scroll">
-      <div class="text-center mb-5">
+      <div class="text-center mb-4">
         <span class="inline-block bg-amber-400 text-slate-900 font-bold text-xs px-3 py-1 rounded-full border-2 border-slate-900 mb-2">FÍSICA Y QUÍMICA • 3º ESO</span>
-        <h1 class="font-retro text-lg sm:text-2xl text-slate-900 leading-snug mb-2">SUPER ENLACE BROS</h1>
+        <h1 class="font-retro text-lg sm:text-2xl text-slate-900 leading-snug mb-1.5">SUPER ENLACE BROS</h1>
         <p class="text-sm sm:text-base font-semibold text-slate-700">Misión: Elementos, Compuestos y los 3 Tipos de Enlace Químico</p>
       </div>
 
@@ -165,14 +169,14 @@
       </div>
 
       <!-- Selector de Accesibilidad DUA / TEA -->
-      <div class="mb-5">
+      <div class="mb-4">
         <span class="block text-xs font-bold text-slate-700 uppercase mb-2">Selecciona modalidad de juego (DUA):</span>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="cursor-pointer border-2 border-indigo-600 bg-indigo-50 rounded-xl p-3 flex items-start gap-2.5 transition" id="cardModeStandard">
             <input type="radio" name="gameMode" value="Estándar" checked class="mt-1 accent-indigo-600" />
             <div>
               <span class="font-extrabold text-sm text-indigo-950 block">🎮 Modo Estándar (3º ESO)</span>
-              <span class="text-xs text-slate-700">Con enemigos retro saltables, precipicios con pérdida de vida y reto completo.</span>
+              <span class="text-xs text-slate-700">Con enemigos retro saltables, potenciadores químicos, precipicios y reto completo.</span>
             </div>
           </label>
           <label class="cursor-pointer border-2 border-slate-300 bg-slate-50 rounded-xl p-3 flex items-start gap-2.5 transition" id="cardModeTEA">
@@ -185,8 +189,8 @@
         </div>
       </div>
 
-      <!-- Selector de velocidad de juego para facilitar la captura en aula -->
-      <div class="mb-5">
+      <!-- Selector de velocidad de juego -->
+      <div class="mb-4">
         <label for="startSpeedSelect" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Velocidad de juego (recomendada: Tranquila / Aula):</label>
         <select id="startSpeedSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-600 focus:outline-none font-bold text-xs sm:text-sm text-slate-900 bg-white">
           <option value="tranquila" selected>🐢 Tranquila / Aula (~72 px/s en elementos — ideal para capturar átomos, iones y e⁻)</option>
@@ -195,19 +199,24 @@
         </select>
       </div>
 
-      <!-- Breve leyenda de mecánicas -->
-      <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 mb-5 text-xs text-slate-700 space-y-1.5">
-        <p class="font-bold text-slate-900">¿Cómo se juega?</p>
+      <!-- Breve leyenda de mecánicas y potenciadores -->
+      <div class="bg-slate-100 rounded-xl p-3.5 border border-slate-300 mb-4 text-xs text-slate-700 space-y-1.5">
+        <p class="font-bold text-slate-900">¿Cómo se juega y qué potenciadores hay?</p>
         <p>1. Golpea los bloques <span class="font-mono font-bold bg-amber-300 px-1.5 rounded border border-slate-700">[?]</span> desde abajo para liberar átomos, iones o electrones y atrápalo antes de que caiga por un precipicio.</p>
-        <p>2. Recoge los componentes exactos de tu sustancia objetivo y llévalos hasta <strong>CASA (Laboratorio)</strong> para analizar sus propiedades.</p>
-        <p>3. <strong>Bonus:</strong> Recoger otros elementos da <span class="font-bold text-emerald-700">+100 pts</span> y reunir 3 de Carbono (C) da <span class="font-bold text-indigo-700">1 VIDA EXTRA</span>.</p>
+        <p>2. <strong>Bloques especiales (borde brillante):</strong> <span class="font-bold text-emerald-700">🍄 Isótopo He</span> te agranda, aumenta un 12% tu salto, te permite <strong>romper ladrillos</strong> y te protege 1 golpe. <span class="font-bold text-orange-700">🔥 Fotón Na*</span> activa el disparo de fuego (<kbd class="bg-white px-1 border rounded">F</kbd> / <kbd class="bg-white px-1 border rounded">Shift</kbd>).</p>
+        <p>3. Recoge los componentes de tu sustancia objetivo y llévalos hasta <strong>CASA (Laboratorio)</strong>. Reunir 3 de Carbono (C) da <span class="font-bold text-indigo-700">1 VIDA EXTRA</span>.</p>
       </div>
 
       <p id="startError" class="hidden text-xs font-bold text-red-600 text-center mb-3">Por favor, escribe tus iniciales y tu curso antes de empezar.</p>
 
-      <button id="btnStartGame" class="retro-btn w-full bg-emerald-600 hover:bg-emerald-500 text-white font-retro text-sm sm:text-base py-4 rounded-xl border-2 border-slate-900">
-        ¡EMPEZAR MISIÓN!
-      </button>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btnStartPeriodic" type="button" class="retro-btn sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border-2 border-slate-900">
+          🧪 Tabla Periódica
+        </button>
+        <button id="btnStartGame" type="button" class="retro-btn flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-retro text-xs sm:text-base py-3.5 rounded-xl border-2 border-slate-900">
+          ¡EMPEZAR MISIÓN!
+        </button>
+      </div>
     </div>
   </div>
 
@@ -336,14 +345,15 @@
 
     /**
      * ============================================================================
-     * CONFIGURACIÓN CENTRALIZADA DE VELOCIDADES (PX/SEGUNDO Y FÍSICA)
+     * CONFIGURACIÓN CENTRALIZADA DE VELOCIDADES Y FÍSICA (ESTILO MARIO BROS)
      * ============================================================================
      */
     const SPEED_CONFIG = {
       defaultPreset: "tranquila", // "tranquila" | "estandar" | "rapida"
-      playerMoveSpeedPxPerSec: 230,
-      playerJumpVelocity: -12.2,
-      gravityPxPerSec2: 1850,
+      playerMoveSpeedPxPerSec: 245,
+      playerJumpVelocityPxPerSec: -710, // Salto potente y fluido para subir a plataformas/bloques
+      superJumpMultiplier: 1.12,        // +12% altura/impulso cuando tiene potenciador activo
+      gravityPxPerSec2: 1680,
       itemSlideSpeedPxPerSec: {
         tranquila: 72,
         estandar: 110,
@@ -355,9 +365,9 @@
         rapida: 120
       },
       presetMultipliers: {
-        tranquila: 0.92,
+        tranquila: 0.94,
         estandar: 1.0,
-        rapida: 1.15
+        rapida: 1.14
       }
     };
 
@@ -1419,6 +1429,18 @@
         this.playTone(180, "triangle", 0.1, 0, 0.15);
         this.playTone(520, "square", 0.14, 0.05, 0.1);
       },
+      breakBrick() {
+        this.playTone(150, "sawtooth", 0.08, 0, 0.16);
+        this.playTone(95, "square", 0.12, 0.05, 0.16);
+      },
+      powerUp() {
+        const notes = [330, 440, 554, 659, 880];
+        notes.forEach((n, i) => this.playTone(n, "square", 0.09, i * 0.06, 0.11));
+      },
+      fireball() {
+        this.playTone(760, "sawtooth", 0.06, 0, 0.09);
+        this.playTone(380, "square", 0.08, 0.04, 0.08);
+      },
       collectGood() {
         this.playTone(587, "square", 0.08, 0, 0.1);
         this.playTone(880, "square", 0.16, 0.07, 0.1);
@@ -1476,7 +1498,9 @@
       inventory: {},
       cameraX: 0,
       lastSafePos: { x: 80, y: 200 },
-      floatingTexts: []
+      floatingTexts: [],
+      brickParticles: [],
+      fireballs: []
     };
 
     const canvas = document.getElementById("gameCanvas");
@@ -1487,7 +1511,7 @@
 
     /**
      * ============================================================================
-     * 4. GENERACIÓN DEL NIVEL DE PLATAFORMAS (20 BLOQUES [?] POR MUNDO)
+     * 4. GENERACIÓN DEL NIVEL DE PLATAFORMAS, LADRILLOS DESTRUCTIBLES Y POTENCIADORES
      * ============================================================================
      */
     const LEVEL_WIDTH = 3800;
@@ -1501,6 +1525,7 @@
       house: { x: 3560, y: 0, w: 130, h: 130 }
     };
 
+    // powerState: "normal" (34x44) | "super" (40x56, rompe ladrillos y +12% salto) | "fire" (40x56 + disparo)
     const player = {
       x: 80,
       y: 200,
@@ -1508,12 +1533,29 @@
       h: 44,
       vx: 0,
       vy: 0,
-      speed: SPEED_CONFIG.playerMoveSpeedPxPerSec,
-      jumpForce: SPEED_CONFIG.playerJumpVelocity,
       grounded: false,
       facing: 1,
-      invulnTimer: 0
+      powerState: "normal",
+      invulnTimer: 0,
+      fireCooldown: 0
     };
+
+    function setPlayerPower(newPower) {
+      const wasNormal = player.powerState === "normal";
+      player.powerState = newPower;
+
+      if (newPower === "normal") {
+        player.w = 34;
+        player.h = 44;
+      } else {
+        if (wasNormal) {
+          player.y -= 12; // Elevar al crecer para no quedar incrustado en el suelo
+        }
+        player.w = 40;
+        player.h = 56;
+      }
+      updateHUD();
+    }
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
@@ -1537,14 +1579,19 @@
         state.inventory[k] = 0;
       });
 
+      // Resetear jugador manteniendo su potenciador si venía de superar un mundo anterior
+      setPlayerPower(player.powerState);
       player.x = 80;
       player.y = groundY - player.h - 10;
       player.vx = 0;
       player.vy = 0;
       player.grounded = false;
       player.invulnTimer = 0;
+      player.fireCooldown = 0;
       state.cameraX = 0;
       state.lastSafePos = { x: 80, y: groundY - player.h - 10 };
+      state.brickParticles = [];
+      state.fireballs = [];
 
       const groundSegments = [
         { x: 0,    w: 760 },
@@ -1555,39 +1602,57 @@
       ];
 
       const platforms = groundSegments.map(seg => ({
+        id: `g_${seg.x}`,
         x: seg.x,
         y: groundY,
         w: seg.w,
         h: GROUND_Y_OFFSET + 60,
-        type: "ground"
+        type: "ground",
+        bumpOffset: 0
       }));
 
-      const elevated = [
-        { x: 240,  y: groundY - 115, w: 140, h: 26 },
-        { x: 520,  y: groundY - 140, w: 160, h: 26 },
-        { x: 770,  y: groundY - 95,  w: 90,  h: 24 },
-        { x: 1020, y: groundY - 125, w: 180, h: 26 },
-        { x: 1320, y: groundY - 180, w: 150, h: 26 },
-        { x: 1580, y: groundY - 95,  w: 95,  h: 24 },
-        { x: 1840, y: groundY - 120, w: 200, h: 26 },
-        { x: 2150, y: groundY - 175, w: 170, h: 26 },
-        { x: 2430, y: groundY - 95,  w: 95,  h: 24 },
-        { x: 2700, y: groundY - 130, w: 190, h: 26 },
-        { x: 2990, y: groundY - 185, w: 150, h: 26 },
-        { x: 3180, y: groundY - 95,  w: 85,  h: 24 }
+      // Plataformas de ladrillo divididas en módulos individuales para poder golpearlos o romperlos
+      const brickRows = [
+        { startX: 240,  y: groundY - 115, count: 3 },
+        { startX: 520,  y: groundY - 140, count: 4 },
+        { startX: 770,  y: groundY - 95,  count: 2 },
+        { startX: 1020, y: groundY - 125, count: 4 },
+        { startX: 1320, y: groundY - 180, count: 3 },
+        { startX: 1580, y: groundY - 95,  count: 2 },
+        { startX: 1840, y: groundY - 120, count: 4 },
+        { startX: 2150, y: groundY - 175, count: 4 },
+        { startX: 2430, y: groundY - 95,  count: 2 },
+        { startX: 2700, y: groundY - 130, count: 4 },
+        { startX: 2990, y: groundY - 185, count: 3 },
+        { startX: 3180, y: groundY - 95,  count: 2 }
       ];
-      elevated.forEach(p => platforms.push({ ...p, type: "brick" }));
 
+      let brickIdx = 0;
+      brickRows.forEach(row => {
+        for (let c = 0; c < row.count; c++) {
+          platforms.push({
+            id: `b_${brickIdx++}`,
+            x: row.startX + c * 42,
+            y: row.y,
+            w: 42,
+            h: 28,
+            type: "brick",
+            bumpOffset: 0
+          });
+        }
+      });
+
+      // 20 Bloques [?] fijos (incluyendo 2 bloques especiales con potenciadores químicos)
       const blockCoords = [
-        { x: 200,  y: groundY - 115 },
-        { x: 395,  y: groundY - 115 },
-        { x: 480,  y: groundY - 140 },
-        { x: 695,  y: groundY - 140 },
+        { x: 195,  y: groundY - 115 },
+        { x: 375,  y: groundY - 115, specialPower: "super" }, // Potenciador Isótopo He (Crecimiento)
+        { x: 475,  y: groundY - 140 },
+        { x: 700,  y: groundY - 140 },
         { x: 940,  y: groundY - 115 },
         { x: 1090, y: groundY - 235 },
         { x: 1230, y: groundY - 125 },
         { x: 1380, y: groundY - 290 },
-        { x: 1490, y: groundY - 125 },
+        { x: 1490, y: groundY - 125, specialPower: "fire" },  // Potenciador Fotón Na* (Llama espectral)
         { x: 1760, y: groundY - 115 },
         { x: 1920, y: groundY - 230 },
         { x: 2060, y: groundY - 120 },
@@ -1601,17 +1666,26 @@
         { x: 3440, y: groundY - 120 }
       ];
 
-      const questionBlocks = blockCoords.map((coord, idx) => ({
-        id: idx,
-        x: coord.x,
-        y: coord.y,
-        w: 38,
-        h: 38,
-        used: false,
-        respawnTimer: 0,
-        bumpOffset: 0,
-        itemData: world.blockPool[idx % world.blockPool.length]
-      }));
+      const questionBlocks = blockCoords.map((coord, idx) => {
+        let itemData = world.blockPool[idx % world.blockPool.length];
+        if (coord.specialPower === "super") {
+          itemData = { label: "He*", base: "He", type: "power_super" };
+        } else if (coord.specialPower === "fire") {
+          itemData = { label: "Na*", base: "Na", type: "power_fire" };
+        }
+        return {
+          id: idx,
+          x: coord.x,
+          y: coord.y,
+          w: 38,
+          h: 38,
+          used: false,
+          respawnTimer: 0,
+          bumpOffset: 0,
+          isSpecial: Boolean(coord.specialPower),
+          itemData
+        };
+      });
 
       const baseEnemySpeed = getEnemySpeed();
       const enemies = state.mode === "Adaptado TEA/ACS" ? [] : [
@@ -1651,6 +1725,46 @@
       state.floatingTexts.push({ x, y, text, color, life: 55 });
     }
 
+    function spawnBrickDebris(brick) {
+      const colors = ["#c2410c", "#9a3412", "#fdba74", "#7c2d12"];
+      const offsets = [
+        { dx: 4, dy: 4, vx: -130, vy: -340 },
+        { dx: brick.w - 14, dy: 4, vx: 130, vy: -340 },
+        { dx: 4, dy: brick.h - 12, vx: -95, vy: -220 },
+        { dx: brick.w - 14, dy: brick.h - 12, vx: 95, vy: -220 }
+      ];
+      offsets.forEach((o, i) => {
+        state.brickParticles.push({
+          x: brick.x + o.dx,
+          y: brick.y + o.dy,
+          vx: o.vx,
+          vy: o.vy,
+          size: 10,
+          color: colors[i % colors.length],
+          life: 45
+        });
+      });
+    }
+
+    function shootFireball() {
+      if (state.screen !== "playing") return;
+      if (player.powerState !== "fire") return;
+      if (player.fireCooldown > 0) return;
+
+      player.fireCooldown = 0.28;
+      SoundFX.fireball();
+      state.fireballs.push({
+        x: player.facing === 1 ? player.x + player.w : player.x - 14,
+        y: player.y + player.h * 0.45,
+        w: 14,
+        h: 14,
+        vx: player.facing * 440,
+        vy: 140,
+        bounces: 0,
+        life: 110
+      });
+    }
+
     function updateHUD() {
       const world = WORLDS_CONFIG[state.currentWorldIndex];
       const sub = state.currentSubstance;
@@ -1663,6 +1777,23 @@
       document.getElementById("hudCarbonCount").textContent = `${state.carbonCount}/3`;
       document.getElementById("hudTargetName").textContent = sub.name;
       document.getElementById("hudScore").textContent = String(state.score).padStart(4, "0");
+
+      // Indicador de estado potenciador y botón táctil de fuego
+      const powerBadge = document.getElementById("hudPowerBadge");
+      const btnFire = document.getElementById("btnFire");
+      if (player.powerState === "fire") {
+        powerBadge.innerHTML = "<span>🔥 Llama Na*</span>";
+        powerBadge.className = "hidden sm:flex items-center gap-1 bg-orange-950 px-2 py-1 rounded-lg border border-orange-400 text-[11px] font-bold text-orange-300";
+        btnFire.classList.remove("hidden");
+      } else if (player.powerState === "super") {
+        powerBadge.innerHTML = "<span>🍄 Super He*</span>";
+        powerBadge.className = "hidden sm:flex items-center gap-1 bg-emerald-950 px-2 py-1 rounded-lg border border-emerald-400 text-[11px] font-bold text-emerald-300";
+        btnFire.classList.add("hidden");
+      } else {
+        powerBadge.innerHTML = "<span>⚛️ Normal</span>";
+        powerBadge.className = "hidden sm:flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600 text-[11px] font-bold text-slate-300";
+        btnFire.classList.add("hidden");
+      }
 
       const invContainer = document.getElementById("hudInventory");
       invContainer.innerHTML = "";
@@ -1723,7 +1854,7 @@
 
     /**
      * ============================================================================
-     * 6. FÍSICA DEL JUEGO, COLISIONES Y MECÁNICAS MARIO BROS
+     * 6. FÍSICA DEL JUEGO, COLISIONES LIMPIAS Y MECÁNICAS MARIO BROS
      * ============================================================================
      */
     function rectsOverlap(a, b) {
@@ -1731,9 +1862,34 @@
     }
 
     function handlePlayerCollectItem(item) {
+      // 1. Potenciador Isótopo He* (Crecimiento + Salto +12% + Romper ladrillos)
+      if (item.type === "power_super") {
+        SoundFX.powerUp();
+        state.score += 250;
+        if (player.powerState === "normal") {
+          setPlayerPower("super");
+        }
+        addFloatingText(player.x, player.y - 16, "🍄 ¡SUPER ÁTOMO He*!", "#4ade80");
+        showToast("🍄 ¡Isótopo He* activado! Salto +12%, protección de 1 golpe y puedes romper ladrillos.", 3200);
+        updateHUD();
+        return;
+      }
+
+      // 2. Potenciador Fotón Na* (Llama espectral / Disparo de fuego)
+      if (item.type === "power_fire") {
+        SoundFX.powerUp();
+        state.score += 300;
+        setPlayerPower("fire");
+        addFloatingText(player.x, player.y - 16, "🔥 ¡LLAMA ESPECTRAL Na*!", "#fb923c");
+        showToast("🔥 ¡Fotón Na* activado! Pulsa F, Shift o el botón 🔥 para lanzar bolas de fuego.", 3400);
+        updateHUD();
+        return;
+      }
+
       const sub = state.currentSubstance;
       const label = item.label;
 
+      // 3. Bonus 1UP cada 3 átomos de Carbono (C)
       if (item.base === "C") {
         state.carbonCount++;
         if (state.carbonCount >= 3) {
@@ -1745,6 +1901,7 @@
         }
       }
 
+      // 4. Comprobar si pertenece a la sustancia objetivo
       if (sub.requirements[label] !== undefined) {
         const current = state.inventory[label] || 0;
         const needed = sub.requirements[label];
@@ -1775,6 +1932,9 @@
     function updateGame(dt) {
       if (state.screen !== "playing") return;
 
+      if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+      if (player.fireCooldown > 0) player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+
       const mult = SPEED_CONFIG.presetMultipliers[state.speedPreset] || 1;
       const moveSpeed = SPEED_CONFIG.playerMoveSpeedPxPerSec * mult;
       const gravity = SPEED_CONFIG.gravityPxPerSec2 * mult;
@@ -1789,22 +1949,23 @@
         player.vx = moveSpeed;
         player.facing = 1;
       } else {
-        player.vx *= Math.pow(0.05, dt);
+        player.vx *= Math.pow(0.02, dt);
         if (Math.abs(player.vx) < 8) player.vx = 0;
       }
 
-      // Salto
+      // Salto potente (con +12% extra en modo Super/Fire)
       if (keys.jump && player.grounded) {
-        player.vy = SPEED_CONFIG.playerJumpVelocity * 48;
+        const jumpBoost = player.powerState !== "normal" ? SPEED_CONFIG.superJumpMultiplier : 1.0;
+        player.vy = SPEED_CONFIG.playerJumpVelocityPxPerSec * jumpBoost;
         player.grounded = false;
         SoundFX.jump();
       }
 
       // Gravedad
       player.vy += gravity * dt;
-      if (player.vy > 760) player.vy = 760;
+      if (player.vy > 820) player.vy = 820;
 
-      // Movimiento X y colisiones horizontales
+      // 2. Separación Eje X (evita enganches laterales al saltar junto a bloques)
       player.x += player.vx * dt;
       if (player.x < 0) player.x = 0;
       if (player.x > LEVEL_WIDTH - player.w) player.x = LEVEL_WIDTH - player.w;
@@ -1818,27 +1979,46 @@
         }
       });
 
-      // Movimiento Y y colisiones verticales
+      // 3. Separación Eje Y: Plataformas y Ladrillos (bump o rotura en estado Super/Fire)
       player.y += player.vy * dt;
       player.grounded = false;
 
-      levelData.platforms.forEach(plat => {
+      for (let i = levelData.platforms.length - 1; i >= 0; i--) {
+        const plat = levelData.platforms[i];
+        if (plat.bumpOffset > 0) plat.bumpOffset = Math.max(0, plat.bumpOffset - 1.5);
+
         if (rectsOverlap(player, plat)) {
           if (player.vy > 0) {
             player.y = plat.y - player.h;
             player.vy = 0;
             player.grounded = true;
-            if (player.x > plat.x + 15 && player.x + player.w < plat.x + plat.w - 15) {
+            if (plat.type === "ground" && player.x > plat.x + 15 && player.x + player.w < plat.x + plat.w - 15) {
               state.lastSafePos = { x: player.x, y: player.y };
             }
           } else if (player.vy < 0) {
             player.y = plat.y + plat.h;
-            player.vy = 0;
+            player.vy = 60;
+
+            if (plat.type === "brick") {
+              if (player.powerState !== "normal") {
+                // Destruir ladrillo en 4 fragmentos
+                SoundFX.breakBrick();
+                spawnBrickDebris(plat);
+                state.score += 50;
+                addFloatingText(plat.x, plat.y - 10, "+50", "#fdba74");
+                levelData.platforms.splice(i, 1);
+                updateHUD();
+              } else {
+                // Desplazar ladrillo hacia arriba (bump)
+                plat.bumpOffset = 9;
+                SoundFX.bumpBlock();
+              }
+            }
           }
         }
-      });
+      }
 
-      // Colisión con bloques [?] (golpe desde abajo o aterrizaje arriba)
+      // 4. Colisión con bloques [?] (golpe desde abajo o aterrizaje arriba)
       levelData.questionBlocks.forEach(block => {
         if (block.bumpOffset > 0) block.bumpOffset = Math.max(0, block.bumpOffset - 1.5);
 
@@ -1870,7 +2050,7 @@
                 w: 32,
                 h: 32,
                 vx: dir * itemSlideSpeed,
-                vy: -195,
+                vy: -210,
                 label: block.itemData.label,
                 base: block.itemData.base,
                 type: block.itemData.type
@@ -1880,7 +2060,8 @@
         }
       });
 
-      // 2. Actualizar elementos químicos que salieron de los bloques [?]
+      // 5. Actualizar elementos químicos y potenciadores que salieron de los bloques [?]
+      const updatedObstacles = [...levelData.platforms, ...levelData.questionBlocks];
       for (let i = levelData.spawnedItems.length - 1; i >= 0; i--) {
         const it = levelData.spawnedItems[i];
         it.vy += gravity * 0.78 * dt;
@@ -1889,7 +2070,7 @@
         it.vx = dirSign * itemSlideSpeed;
 
         it.x += it.vx * dt;
-        solidObstacles.forEach(obs => {
+        updatedObstacles.forEach(obs => {
           if (rectsOverlap(it, obs)) {
             if (it.vx > 0) it.x = obs.x - it.w;
             else if (it.vx < 0) it.x = obs.x + obs.w;
@@ -1898,7 +2079,7 @@
         });
 
         it.y += it.vy * dt;
-        solidObstacles.forEach(obs => {
+        updatedObstacles.forEach(obs => {
           if (rectsOverlap(it, obs)) {
             if (it.vy > 0) {
               it.y = obs.y - it.h;
@@ -1922,7 +2103,46 @@
         }
       }
 
-      // 3. Actualizar enemigos (solo en Modo Estándar)
+      // 6. Actualizar bolas de fuego (Llama espectral Na*)
+      for (let i = state.fireballs.length - 1; i >= 0; i--) {
+        const fb = state.fireballs[i];
+        fb.vy += gravity * 0.85 * dt;
+        fb.x += fb.vx * dt;
+        fb.y += fb.vy * dt;
+        fb.life--;
+
+        let hitWall = false;
+        updatedObstacles.forEach(obs => {
+          if (rectsOverlap(fb, obs)) {
+            if (fb.vy > 0 && fb.y + fb.h - fb.vy * dt <= obs.y + 8) {
+              fb.y = obs.y - fb.h;
+              fb.vy = -340;
+              fb.bounces++;
+            } else {
+              hitWall = true;
+            }
+          }
+        });
+
+        // Comprobar impacto contra enemigos
+        let hitEnemy = false;
+        levelData.enemies.forEach(en => {
+          if (en.alive && rectsOverlap(fb, en)) {
+            en.alive = false;
+            hitEnemy = true;
+            state.score += 150;
+            SoundFX.stompEnemy();
+            addFloatingText(en.x, en.y - 10, "🔥 +150 PTS", "#fb923c");
+            updateHUD();
+          }
+        });
+
+        if (hitWall || hitEnemy || fb.life <= 0 || fb.bounces > 4 || fb.y > canvas.height + 30) {
+          state.fireballs.splice(i, 1);
+        }
+      }
+
+      // 7. Actualizar enemigos (solo en Modo Estándar)
       levelData.enemies.forEach(en => {
         if (!en.alive) return;
         const eDir = en.vx >= 0 ? 1 : -1;
@@ -1937,26 +2157,26 @@
         }
 
         if (rectsOverlap(player, en)) {
-          if (player.vy > 0 && player.y + player.h - player.vy * dt <= en.y + 14) {
+          if (player.vy > 0 && player.y + player.h - player.vy * dt <= en.y + 16) {
             en.alive = false;
-            player.vy = -8.5 * 60;
+            player.vy = -480;
             state.score += 150;
             SoundFX.stompEnemy();
             addFloatingText(en.x, en.y - 10, "+150 PTS", "#f87171");
             updateHUD();
-          } else {
-            handlePlayerFallOrHit("¡Un enemigo te ha tocado!");
+          } else if (player.invulnTimer <= 0) {
+            handlePlayerEnemyHit();
           }
         }
       });
 
-      // 4. Comprobar caída por precipicio
+      // 8. Comprobar caída por precipicio
       if (player.y > canvas.height + 30) {
-        handlePlayerFallOrHit("¡Has caído por un precipicio!");
+        handlePlayerPitFall();
         return;
       }
 
-      // 5. Comprobar llegada a CASA (Laboratorio al final del mundo)
+      // 9. Comprobar llegada a CASA (Laboratorio al final del mundo)
       if (rectsOverlap(player, levelData.house)) {
         const sub = state.currentSubstance;
         const complete = Object.entries(sub.requirements).every(([k, n]) => (state.inventory[k] || 0) >= n);
@@ -1972,26 +2192,37 @@
         }
       }
 
-      // 6. Cámara suave
+      // 10. Cámara suave
       const targetCamX = player.x - canvas.width * 0.35;
       state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.2);
       state.cameraX = Math.max(0, Math.min(LEVEL_WIDTH - canvas.width, state.cameraX));
 
-      // 7. Textos flotantes
+      // 11. Textos flotantes y partículas de ladrillo
       for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
         state.floatingTexts[i].y -= 48 * dt;
         state.floatingTexts[i].life--;
         if (state.floatingTexts[i].life <= 0) state.floatingTexts.splice(i, 1);
       }
+      for (let i = state.brickParticles.length - 1; i >= 0; i--) {
+        const bp = state.brickParticles[i];
+        bp.vy += gravity * 0.85 * dt;
+        bp.x += bp.vx * dt;
+        bp.y += bp.vy * dt;
+        bp.life--;
+        if (bp.life <= 0) state.brickParticles.splice(i, 1);
+      }
     }
 
-    function handlePlayerFallOrHit(reasonMsg) {
-      if (state.mode === "Adaptado TEA/ACS") {
-        player.x = state.lastSafePos.x;
-        player.y = state.lastSafePos.y - 10;
-        player.vx = 0;
-        player.vy = 0;
-        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
+    /**
+     * Impacto con enemigo: si está potenciado (Super/Fire) actúa como escudo y vuelve a Normal.
+     */
+    function handlePlayerEnemyHit() {
+      if (player.powerState !== "normal") {
+        SoundFX.hurt();
+        setPlayerPower("normal");
+        player.invulnTimer = 1.6;
+        player.vy = -320;
+        showToast("🛡️ ¡Tu escudo energético absorbió el impacto! Vuelves a estado Normal.", 2500);
         return;
       }
 
@@ -2002,7 +2233,33 @@
       if (state.lives <= 0) {
         finishGame(false);
       } else {
-        showToast(`${reasonMsg} Pierdes 1 vida. Reiniciando mundo...`, 2800);
+        showToast("¡Un enemigo te ha tocado! Pierdes 1 vida. Reiniciando mundo...", 2800);
+        buildWorldLevel(state.currentWorldIndex);
+      }
+    }
+
+    /**
+     * Caída por precipicio: en TEA/ACS reaparece suavemente sin daño.
+     */
+    function handlePlayerPitFall() {
+      if (state.mode === "Adaptado TEA/ACS") {
+        player.x = state.lastSafePos.x;
+        player.y = state.lastSafePos.y - 10;
+        player.vx = 0;
+        player.vy = 0;
+        showToast("🧩 Te has salido de la plataforma. Volvemos al punto seguro.", 2400);
+        return;
+      }
+
+      SoundFX.hurt();
+      setPlayerPower("normal");
+      state.lives--;
+      updateHUD();
+
+      if (state.lives <= 0) {
+        finishGame(false);
+      } else {
+        showToast("¡Has caído por un precipicio! Pierdes 1 vida. Reiniciando mundo...", 2800);
         buildWorldLevel(state.currentWorldIndex);
       }
     }
@@ -2037,7 +2294,7 @@
       ctx.save();
       ctx.translate(-Math.floor(state.cameraX), 0);
 
-      // 1. Plataformas y suelo
+      // 1. Plataformas y bloques de ladrillo (con animación bump)
       levelData.platforms.forEach(plat => {
         if (plat.x + plat.w < state.cameraX - 50 || plat.x > state.cameraX + w + 50) return;
 
@@ -2049,18 +2306,29 @@
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(plat.x, plat.y, plat.w, 3);
         } else {
+          const drawY = plat.y - (plat.bumpOffset || 0);
           ctx.fillStyle = world.brickColor;
-          ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+          ctx.fillRect(plat.x, drawY, plat.w, plat.h);
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 2;
-          ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
-          for (let bx = plat.x + 24; bx < plat.x + plat.w; bx += 24) {
-            ctx.beginPath();
-            ctx.moveTo(bx, plat.y);
-            ctx.lineTo(bx, plat.y + plat.h);
-            ctx.stroke();
-          }
+          ctx.strokeRect(plat.x, drawY, plat.w, plat.h);
+          // Línea central de ladrillo retro
+          ctx.beginPath();
+          ctx.moveTo(plat.x, drawY + plat.h / 2);
+          ctx.lineTo(plat.x + plat.w, drawY + plat.h / 2);
+          ctx.moveTo(plat.x + plat.w / 2, drawY);
+          ctx.lineTo(plat.x + plat.w / 2, drawY + plat.h / 2);
+          ctx.stroke();
         }
+      });
+
+      // Partículas de ladrillos rotos
+      state.brickParticles.forEach(bp => {
+        ctx.fillStyle = bp.color;
+        ctx.fillRect(bp.x, bp.y, bp.size, bp.size);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bp.x, bp.y, bp.size, bp.size);
       });
 
       // 2. CASA / LABORATORIO al final del mundo
@@ -2090,15 +2358,15 @@
       ctx.textAlign = "center";
       ctx.fillText("CASA • LAB", house.x + house.w / 2, house.y + 66);
 
-      // 3. Bloques [?]
+      // 3. Bloques [?] (los especiales tienen borde brillante cian/esmeralda)
       levelData.questionBlocks.forEach(block => {
         if (block.x + block.w < state.cameraX - 50 || block.x > state.cameraX + w + 50) return;
 
         const drawY = block.y - block.bumpOffset;
-        ctx.fillStyle = block.used ? "#94a3b8" : "#f59e0b";
+        ctx.fillStyle = block.used ? "#94a3b8" : (block.isSpecial ? "#10b981" : "#f59e0b");
         ctx.fillRect(block.x, drawY, block.w, block.h);
 
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = block.isSpecial && !block.used ? "#fef08a" : "#0f172a";
         ctx.lineWidth = 3;
         ctx.strokeRect(block.x, drawY, block.w, block.h);
 
@@ -2114,8 +2382,42 @@
         ctx.fillText(block.used ? "·" : "?", block.x + block.w / 2 + 1, drawY + 28);
       });
 
-      // 4. Elementos Químicos / Iones / Electrones emergidos
+      // 4. Elementos Químicos, Iones, Electrones y Potenciadores emergidos
       levelData.spawnedItems.forEach(it => {
+        if (it.type === "power_super") {
+          // Seta Isótopo He*
+          ctx.fillStyle = "#10b981";
+          ctx.beginPath();
+          ctx.arc(it.x + it.w / 2, it.y + 14, 15, Math.PI, 0);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#fef3c7";
+          ctx.fillRect(it.x + 8, it.y + 14, it.w - 16, 15);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("He*", it.x + it.w / 2, it.y + 25);
+          return;
+        }
+
+        if (it.type === "power_fire") {
+          // Fotón Llama espectral Na*
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.arc(it.x + it.w / 2, it.y + it.h / 2, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Na*", it.x + it.w / 2, it.y + 20);
+          return;
+        }
+
         const bg = it.type === "metal" ? "#2563eb" :
                    it.type === "nonmetal" ? "#ea580c" :
                    it.type === "noble" ? "#16a34a" : "#eab308";
@@ -2136,7 +2438,19 @@
         ctx.fillText(it.label, it.x + it.w / 2, it.y + 20);
       });
 
-      // 5. Enemigos retro
+      // 5. Bolas de fuego (Llama espectral Na*)
+      state.fireballs.forEach(fb => {
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.arc(fb.x + fb.w / 2, fb.y + fb.h / 2, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(fb.x + fb.w / 2, fb.y + fb.h / 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 6. Enemigos retro
       levelData.enemies.forEach(en => {
         if (!en.alive) return;
         ctx.fillStyle = "#7f1d1d";
@@ -2163,30 +2477,42 @@
         ctx.fillRect(en.x + 21, en.y + 13, 2, 4);
       });
 
-      // 6. Jugador (Científico Retro)
-      ctx.save();
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(player.x + 4, player.y, player.w - 8, 10);
-      ctx.fillRect(player.facing === 1 ? player.x + 8 : player.x + 2, player.y + 6, player.w - 6, 4);
+      // 7. Jugador (Científico Retro con escala dinámica según potenciador)
+      if (player.invulnTimer <= 0 || Math.floor(player.invulnTimer * 14) % 2 === 0) {
+        ctx.save();
+        const scaleX = player.w / 34;
+        const scaleY = player.h / 44;
+        ctx.translate(player.x, player.y);
+        ctx.scale(scaleX, scaleY);
 
-      ctx.fillStyle = "#fed7aa";
-      ctx.fillRect(player.x + 6, player.y + 10, player.w - 12, 12);
+        // Gorra (roja en Normal/Super, naranja llama en Fire)
+        ctx.fillStyle = player.powerState === "fire" ? "#f97316" : "#dc2626";
+        ctx.fillRect(4, 0, 26, 10);
+        ctx.fillRect(player.facing === 1 ? 8 : 2, 6, 28, 4);
 
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(player.facing === 1 ? player.x + 20 : player.x + 10, player.y + 12, 3, 4);
+        // Cara
+        ctx.fillStyle = "#fed7aa";
+        ctx.fillRect(6, 10, 22, 12);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(player.x + 4, player.y + 22, player.w - 8, 14);
-      ctx.fillStyle = "#2563eb";
-      ctx.fillRect(player.x + 8, player.y + 24, player.w - 16, 12);
+        // Ojo
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(player.facing === 1 ? 20 : 10, 12, 3, 4);
 
-      ctx.fillStyle = "#451a03";
-      const walkAnim = Math.abs(player.vx) > 0.4 ? Math.sin(Date.now() / 70) * 3 : 0;
-      ctx.fillRect(player.x + 5, player.y + 36 + walkAnim, 10, 8);
-      ctx.fillRect(player.x + player.w - 15, player.y + 36 - walkAnim, 10, 8);
-      ctx.restore();
+        // Bata y peto
+        ctx.fillStyle = player.powerState === "fire" ? "#fef08a" : "#ffffff";
+        ctx.fillRect(4, 22, 26, 14);
+        ctx.fillStyle = player.powerState === "super" ? "#059669" : (player.powerState === "fire" ? "#dc2626" : "#2563eb");
+        ctx.fillRect(8, 24, 18, 12);
 
-      // 7. Textos flotantes
+        // Botas
+        ctx.fillStyle = "#451a03";
+        const walkAnim = Math.abs(player.vx) > 10 ? Math.sin(Date.now() / 70) * 3 : 0;
+        ctx.fillRect(5, 36 + walkAnim, 10, 8);
+        ctx.fillRect(19, 36 - walkAnim, 10, 8);
+        ctx.restore();
+      }
+
+      // 8. Textos flotantes
       state.floatingTexts.forEach(ft => {
         ctx.fillStyle = ft.color;
         ctx.font = "bold 13px Inter, sans-serif";
@@ -2506,6 +2832,7 @@
       state.worldsCompleted = [false, false, false];
       state.quizCorrectFirstTry = 0;
       state.quizWrongAttempts = 0;
+      setPlayerPower("normal");
       state.screen = "playing";
 
       document.getElementById("startScreen").classList.add("hidden");
@@ -2533,6 +2860,7 @@
       }
     }
 
+    document.getElementById("btnStartPeriodic").addEventListener("click", togglePeriodicModal);
     document.getElementById("btnPeriodicTable").addEventListener("click", togglePeriodicModal);
     document.getElementById("btnQuizPeriodic").addEventListener("click", togglePeriodicModal);
     document.getElementById("btnClosePeriodic").addEventListener("click", togglePeriodicModal);
@@ -2559,6 +2887,9 @@
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") {
         if (state.screen === "playing") e.preventDefault();
         keys.jump = true;
+      }
+      if ((e.key === "f" || e.key === "F" || e.key === "Shift") && state.screen === "playing") {
+        shootFireball();
       }
       if ((e.key === "t" || e.key === "T") && (state.screen === "playing" || state.screen === "paused")) {
         togglePeriodicModal();
@@ -2593,7 +2924,17 @@
     bindTouchButton("btnRight", "right");
     bindTouchButton("btnJump", "jump");
 
-    // Preparar un nivel base inicial en segundo plano y arrancar el bucle
+    const btnFireEl = document.getElementById("btnFire");
+    btnFireEl.addEventListener("touchstart", e => {
+      e.preventDefault();
+      shootFireball();
+    }, { passive: false });
+    btnFireEl.addEventListener("mousedown", e => {
+      e.preventDefault();
+      shootFireball();
+    });
+
+    // Preparar nivel inicial en segundo plano y arrancar bucle principal
     renderPeriodicTable();
     buildWorldLevel(0);
 
