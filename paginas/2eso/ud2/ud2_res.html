@@ -314,7 +314,7 @@ function renderModel(){
   document.getElementById("q7").innerHTML = calcCard(7,
     "Globo de "+q7.v1+" mL a "+q7.t1+" °C; se mete en "+lugar+" a "+q7.t2+" °C (P constante). ¿Volumen final?",
     "\\(T_1 = "+q7.t1+" + 273 = "+K(q7.t1)+"\\ \\mathrm{K}\\) · \\(T_2 = "+q7.t2+" + 273 = "+K(q7.t2)+"\\ \\mathrm{K}\\)<br>"+
-    "\\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2} \\;\\Rightarrow\\; V_2 = \\dfrac{"+q7.v1+" \\cdot "+K(q7.t2)+"}{"+K(q7.t1)+"}\\)",
+    "\\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2} \\;\\Rightarrow\\; \\dfrac{"+q7.v1+"}{"+K(q7.t1)+"} = \\dfrac{V_2}{"+K(q7.t2)+"} \\;\\Rightarrow\\; V_2 = \\dfrac{"+q7.v1+" \\cdot "+K(q7.t2)+"}{"+K(q7.t1)+"}\\)",
     "\\(V_2 = "+fmtTex(a.q7)+"\\ \\mathrm{mL}\\)",
     "<b>Ley de Charles:</b> para una determinada cantidad de gas, a presión constante, el volumen es directamente proporcional a su temperatura absoluta: \\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}\\).");
   document.getElementById("q8").innerHTML = calcCard(8,
