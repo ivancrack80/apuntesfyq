@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resolución de examen</title>
+    <link rel="stylesheet" href="https://ivancrack80.github.io/apuntesfyq/css/gs-styles.css">
+    <script src="https://ivancrack80.github.io/apuntesfyq/js/gs-core.js"></script>
+<style>
+  /* Solo lo específico de esta página; el resto viene de gs-styles.css */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 6px}
+  .tool-btn{border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:999px;
+       padding:7px 16px;font-size:.98rem;font-weight:600;cursor:pointer;font-family:inherit}
+  .tool-btn:hover{border-color:var(--gs-primary-light);color:var(--gs-primary-light)}
+  .q-card{border:1.5px solid var(--gs-border);border-left:5px solid var(--gs-accent);
+       border-radius:var(--gs-radius);padding:18px 22px;margin:20px 0;background:#fff;font-size:1.12rem}
+  body.font-small .q-card{font-size:.95rem} body.font-large .q-card{font-size:1.3rem}
+  body.font-xlarge .q-card{font-size:1.5rem}
+  .q-head{font-family:'Crimson Pro',Georgia,serif;font-size:1.35rem;color:var(--gs-primary);margin:0 0 10px;line-height:1.35}
+  .q-head .pts{font-family:'Inter',sans-serif;font-size:.95rem;color:var(--gs-text-muted);font-weight:700}
+  .reveal-row{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+  .reveal-row .q-text{flex:1}
+  .ver-btn{flex:none;border:1.5px solid var(--gs-accent);background:var(--gs-accent-light);color:#0f766e;
+       border-radius:999px;padding:4px 16px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:2px}
+  .ver-btn:hover{background:var(--gs-accent);color:#fff}
+  .ver-btn.open{background:#fff;color:var(--gs-text-muted);border-color:#cbd5e1}
+  .ans{display:none;background:var(--gs-green-bg);border:1px solid var(--gs-green-border);
+       border-left:4px solid var(--gs-green);border-radius:var(--gs-radius);
+       padding:10px 16px;margin:8px 0 12px;color:var(--gs-green-text);font-weight:600}
+  .ans.show{display:block}
+  .ans .calc{font-weight:500;color:var(--gs-text-strong)} .ans .sol{font-weight:800}
+  table{border-collapse:collapse;width:100%;margin:12px 0}
+  th,td{border:1px solid #cbd5e1;padding:9px 10px;text-align:center;vertical-align:middle}
+  th{background:var(--gs-primary-bg);color:var(--gs-primary)}
+  td.rowhead{background:#fff7ed;font-weight:700;text-align:left;color:var(--gs-text-strong)}
+  td .ver-btn{padding:2px 12px;font-size:.88rem}
+  td .ans{margin:0;padding:4px 8px;border:none;background:transparent}
+  .flex{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .flex>div{flex:1;min-width:300px}
+  .proc{display:flex;gap:12px;align-items:center;margin:9px 0}
+  .proc .from-to{flex:1;font-weight:600;color:var(--gs-text-strong)}
+  .proc .ans{margin:0;flex:1.2}
+  .heat{color:var(--gs-red);font-weight:800} .cool{color:var(--gs-blue,#2563eb);font-weight:800}
+  .tramos{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .tramo{border:1px solid var(--gs-border);border-radius:var(--gs-radius);padding:10px 14px;text-align:center;min-width:118px}
+  .tramo b{color:var(--gs-primary);font-size:1.15rem}
+  .tramo .ans{margin:6px 0 0;padding:4px 6px}
+  .note{background:var(--gs-amber-bg);border:1px solid var(--gs-amber-border);border-radius:var(--gs-radius);
+       padding:10px 16px;margin:14px 0;color:var(--gs-amber-text)}
+</style>
+</head>
+<body>
+<div class="gs-container">
+    <div class="accessibility-bar">
+        <div class="font-size-controls" title="Ajustar tamaño de texto">
+            <span style="font-size: 0.75rem; color: #64748b; margin-right: 4px; font-weight:600;"><i class="fa-solid fa-text-height"></i></span>
+            <button class="font-btn" onclick="setFontSize('small')">A-</button>
+            <button class="font-btn" onclick="setFontSize('normal')">A</button>
+            <button class="font-btn" onclick="setFontSize('large')">A+</button>
+            <button class="font-btn" onclick="setFontSize('xlarge')">A++</button>
+        </div>
+        <button class="dyslexia-btn" onclick="toggleDyslexiaMode()" id="dyslexiaToggleBtn">
+            <i class="fa-solid fa-universal-access"></i> Lectura Fácil
+        </button>
+    </div>
+
+  <header class="gs-header">
+    <h1 class="gs-title">Resolución de examen</h1>
+    <p class="gs-subtitle">Pulsa <b>Ver</b> en cada hueco para destapar solo esa respuesta.</p>
+    <div class="toolbar">
+      <button class="tool-btn" onclick="showAll(true)">Mostrar todo</button>
+      <button class="tool-btn" onclick="showAll(false)">Ocultar todo</button>
+
+    </div>
+  </header>
+
+  <!-- Q1 -->
+  <section class="q-card">
+    <h2 class="q-head">1. Las 4 ideas principales de la Teoría Cinética de la Materia <span class="pts">(1 p)</span></h2>
+    <div id="q1"></div>
+  </section>
+
+  <!-- Q2 -->
+  <section class="q-card">
+    <h2 class="q-head">2. Temperatura (A) y presión (B) <span class="pts">(0,5 p + 0,5 p)</span></h2>
+    <p><b>A) Temperatura</b></p><div id="q2a"></div>
+    <p><b>B) Presión</b></p><div id="q2b"></div>
+  </section>
+
+  <!-- Q3 -->
+  <section class="q-card">
+    <h2 class="q-head">3. Características de los estados de agregación <span class="pts">(1,2 p)</span></h2>
+    <div id="q3"></div>
+  </section>
+
+  <!-- Q4 -->
+  <section class="q-card">
+    <h2 class="q-head">4. Cambios de estado <span class="pts">(1 p)</span></h2>
+    <p>Escribe el nombre de cada proceso. <span class="heat">▲ Calentar en rojo</span> · <span class="cool">▼ Enfriar en azul</span>.</p>
+    <div class="flex">
+      <div id="triangle"></div>
+      <div id="q4list"></div>
+    </div>
+  </section>
+
+  <!-- Q5 -->
+  <section class="q-card">
+    <h2 class="q-head">5. Explica con la TCM <span class="pts">(0,5 p + 0,5 p)</span></h2>
+    <div id="q5"></div>
+  </section>
+
+  <!-- Q6 -->
+  <section class="q-card">
+    <h2 class="q-head">6. Gráfica de calentamiento <span class="pts">(1,05 p)</span></h2>
+    <div id="q6graph"></div>
+    <div id="q6subs"></div>
+    <div id="q6"></div>
+  </section>
+
+  <div class="note"><b>Recuerda:</b> \(T(\mathrm{K}) = T(^{\circ}\mathrm{C}) + 273\) · \(1\ \mathrm{atm} = 760\ \mathrm{mm\ Hg}\)</div>
+
+  <!-- Q7-Q9 -->
+  <section class="q-card"><div id="q7"></div></section>
+  <section class="q-card"><div id="q8"></div></section>
+  <section class="q-card"><div id="q9"></div></section>
+
+  <footer>Resolución de examen</footer>
+</div>
+
+<script>
+const DATA = {"X": {"q6": {"start": -20, "tf": 30, "teb": 140, "sust": "Aceite de resina"}, "q7": {"v1": 200, "t1": 15, "t2": -20, "ctx": "congelador"}, "q8": {"v1": 500, "p1": 3, "p2": 5700}, "q9": {"p1": 2.1, "t1": 10, "p2": 2.6}, "ans": {"q7": 175.7, "q8": 200.0, "q9": 77.4, "p2atm": 7.5, "t2k": 350.3809523809524}}};
+const SUBS = [{"name": "Aceite de colza", "tf": "-3,5", "teb": "300"}, {"name": "Aceite de resina", "tf": "30", "teb": "140"}, {"name": "Grasas", "tf": "30", "teb": "300"}, {"name": "Acetona", "tf": "-95,5", "teb": "56"}, {"name": "Agua", "tf": "0", "teb": "100"}];
+const model = "X";
+let fs = 1.12;
+
+function fmt(x){ const r = Math.round(x*10)/10;
+  return (Math.abs(r-Math.round(r))<0.05 ? String(Math.round(r)) : r.toFixed(1)).replace(".",","); }
+function K(c){ return c+273; }
+function fmtTex(x){ return fmt(x).replace(",", "{,}"); }
+
+/* ---------- respuestas comunes Q1-Q5 (breves y directas) ---------- */
+const Q1 = [
+ "La materia está formada por partículas muy pequeñas (átomos, moléculas o iones) separadas por espacios vacíos.",
+ "Las partículas están en continuo movimiento aleatorio, chocando entre sí y contra las paredes del recipiente. Poseen energía cinética.",
+ "La temperatura es una medida directa de la energía cinética media de las partículas. A mayor temperatura, mayor velocidad.",
+ "Existen fuerzas de atracción (cohesión) entre las partículas que tienden a mantenerlas unidas; su intensidad depende de la distancia entre ellas."];
+const Q2A = [
+ ["¿Qué mide la temperatura?","La energía cinética media de las partículas (su agitación)."],
+ ["Si la temperatura aumenta, ¿qué ocurre con las partículas?","Se mueven más rápido: aumenta su energía cinética media."],
+ ["¿Unidad en el Sistema Internacional?","El kelvin (K)."],
+ ["¿Instrumento de medida?","El termómetro."]];
+const Q2B = [
+ ["¿Qué mide la presión?","La fuerza que ejercen las partículas del gas sobre las paredes del recipiente."],
+ ["¿Cómo la interpreta la TCM?","Las partículas chocan constantemente contra las paredes; a mayor número de choques, mayor presión."],
+ ["¿Unidad en el Sistema Internacional?","El pascal (Pa)."],
+ ["¿Instrumento de medida?","El manómetro."]];
+const Q3ROWS = ["¿Fluyen?","Forma","Volumen","Fuerzas de cohesión","¿Se difunden?","¿Se comprimen?"];
+const Q3ANS = {
+ "¿Fluyen?":["No","Sí","Sí"],
+ "Forma":["Constante","Variable (se adapta al recipiente)","Variable (se adapta al recipiente)"],
+ "Volumen":["Constante","Constante","Variable (se adapta al recipiente)"],
+ "Fuerzas de cohesión":["Muy intensas","Intermedias","Muy débiles"],
+ "¿Se difunden?":["Casi no","Sí, lenta","Sí, rápida"],
+ "¿Se comprimen?":["No","Muy poco","Sí, mucho"]};
+const Q4 = [
+ ["Sólido → Líquido","Fusión","heat","▲ calentar"],
+ ["Líquido → Sólido","Solidificación","cool","▼ enfriar"],
+ ["Líquido → Gas","Vaporización","heat","▲ calentar"],
+ ["Gas → Líquido","Condensación","cool","▼ enfriar"],
+ ["Sólido → Gas","Sublimación","heat","▲ calentar"],
+ ["Gas → Sólido","Sublimación inversa","cool","▼ enfriar"]];
+const Q5 = [
+ ["a) ¿Por qué la temperatura permanece constante en los cambios de estado aun calentando? ¿En qué se invierte la energía?",
+  "La energía aportada se usa en romper las fuerzas de cohesión (cambiar de estado), no en aumentar la energía cinética de las partículas; por eso la temperatura no sube."],
+ ["b) ¿Por qué los sólidos tienen siempre la misma forma?",
+  "Sus fuerzas de cohesión son muy intensas: las partículas están muy juntas, en posiciones fijas, y solo vibran. La estructura es rígida y la forma, constante."],
+ ["b) ¿Por qué los sólidos no se comprimen?",
+  "Sus partículas están muy juntas y no hay espacio libre entre ellas: no se pueden acercar más, así que su volumen no se puede reducir."],
+ ["b) ¿Por qué los líquidos pueden fluir?",
+  "Sus fuerzas de cohesión son intermedias: las partículas se deslizan unas sobre otras sin separarse, y por eso se adaptan a la forma del recipiente."],
+ ["b) ¿Por qué los gases tienen volumen variable?",
+  "Sus fuerzas de cohesión son muy débiles: las partículas se mueven libremente y ocupan todo el espacio disponible, así que su volumen es el del recipiente."],
+ ["b) ¿Por qué los gases se comprimen con facilidad?",
+  "Entre sus partículas existe un gran espacio vacío: al comprimir el gas, ese espacio se reduce y las partículas se acercan fácilmente."]];
+
+/* ---------- mecanismo Ver/Ocultar ---------- */
+function verBtn(){ return '<button class="ver-btn" onclick="toggleAns(this)">Ver</button>'; }
+function toggleAns(btn){
+  const nxt = btn.nextElementSibling;
+  const ans = (nxt && nxt.classList.contains("ans")) ? nxt : btn.parentElement.nextElementSibling;
+  const open = ans.classList.toggle("show");
+  btn.textContent = open ? "Ocultar" : "Ver";
+  btn.classList.toggle("open", open);
+  if (btn.dataset.arrow){
+    const a = document.getElementById(btn.dataset.arrow);
+    if (a) a.setAttribute("stroke", open ? btn.dataset.color : "#94a3b8");
+    const mk = document.getElementById(btn.dataset.arrow+"-head");
+    if (mk) mk.setAttribute("fill", open ? btn.dataset.color : "#94a3b8");
+  }
+}
+function showAll(show){
+  document.querySelectorAll(".ans").forEach(a=>a.classList.toggle("show",show));
+  document.querySelectorAll(".ver-btn").forEach(b=>{
+    b.textContent = show ? "Ocultar" : "Ver"; b.classList.toggle("open",show);
+    if (b.dataset.arrow){
+      const a=document.getElementById(b.dataset.arrow), mk=document.getElementById(b.dataset.arrow+"-head");
+      if(a) a.setAttribute("stroke", show ? b.dataset.color : "#94a3b8");
+      if(mk) mk.setAttribute("fill", show ? b.dataset.color : "#94a3b8");
+    }});
+}
+function fontSize(d){ fs = Math.min(1.6, Math.max(0.9, fs + d*0.09));
+  document.documentElement.style.setProperty("--fs", fs.toFixed(2)+"rem"); }
+function row(q, a){ return '<div class="reveal-row"><div class="q-text">'+q+'</div>'+verBtn()+
+  '</div><div class="ans">'+a+'</div>'; }
+
+/* ---------- Q1-Q5 fijos ---------- */
+document.getElementById("q1").innerHTML = Q1.map((a,i)=>row("<b>"+(i+1)+".</b>", a)).join("");
+document.getElementById("q2a").innerHTML = Q2A.map(x=>row(x[0], x[1])).join("");
+document.getElementById("q2b").innerHTML = Q2B.map(x=>row(x[0], x[1])).join("");
+document.getElementById("q5").innerHTML = Q5.map(x=>row(x[0], x[1])).join("");
+
+let t3 = "<table><tr><th></th><th>Sólidos</th><th>Líquidos</th><th>Gases</th></tr>";
+for (const r of Q3ROWS){
+  t3 += '<tr><td class="rowhead">'+r+"</td>" + Q3ANS[r].map(a =>
+    "<td>"+verBtn()+'<div class="ans">'+a+"</div></td>").join("") + "</tr>";
+}
+document.getElementById("q3").innerHTML = t3 + "</table>";
+
+/* ---------- Q4: triángulo SVG + lista ---------- */
+function balls(cx, cy, kind){
+  let s = "";
+  if (kind==="solid"){ for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++)
+    s += '<circle cx="'+(cx+i*22)+'" cy="'+(cy+j*22)+'" r="9" fill="#2563eb"/>'; }
+  if (kind==="liquid"){ const p=[[-24,14],[-6,22],[14,16],[26,2],[8,-4],[-14,-2],[-26,-14],[-4,-20],[16,-18],[26,-24]];
+    s = p.map(q=>'<circle cx="'+(cx+q[0])+'" cy="'+(cy+q[1])+'" r="9" fill="#0d9488"/>').join(""); }
+  if (kind==="gas"){ const p=[[-30,-26],[24,-30],[32,18],[-26,28],[2,2]];
+    s = p.map(q=>'<circle cx="'+(cx+q[0])+'" cy="'+(cy+q[1])+'" r="8" fill="#ea580c"/>').join(""); }
+  return s;
+}
+function arrow(id, x1,y1,x2,y2){
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+  const hx=x2-ux*14, hy=y2-uy*14, px=-uy*7, py=ux*7;
+  return '<line id="'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+hx+'" y2="'+hy+'" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>'+
+    '<polygon id="'+id+'-head" points="'+x2+","+y2+" "+(hx+px)+","+(hy+py)+" "+(hx-px)+","+(hy-py)+'" fill="#94a3b8"/>';
+}
+const G=[230,78], S=[88,300], Lq=[372,300], R=52;
+function edge(p,q,off){ const dx=q[0]-p[0], dy=q[1]-p[1], d=Math.hypot(dx,dy), ux=dx/d, uy=dy/d, px=-uy, py=ux;
+  return [p[0]+ux*(R+8)+px*off, p[1]+uy*(R+8)+py*off, q[0]-ux*(R+8)+px*off, q[1]-uy*(R+8)+py*off]; }
+let svg = '<svg viewBox="0 0 460 400" width="100%" role="img" aria-label="Triángulo de cambios de estado">';
+svg += arrow("arr0",...edge(S,Lq,15)) + arrow("arr1",...edge(Lq,S,15))
+     + arrow("arr2",...edge(Lq,G,15)) + arrow("arr3",...edge(G,Lq,15))
+     + arrow("arr4",...edge(S,G,15)) + arrow("arr5",...edge(G,S,15));
+for (const [c,kind,lab,ly] of [[G,"gas","Gaseoso",G[1]-R-12],[S,"solid","Sólido",S[1]+R+26],[Lq,"liquid","Líquido",Lq[1]+R+26]]){
+  svg += '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+R+'" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>'
+       + balls(c[0],c[1],kind)
+       + '<text x="'+c[0]+'" y="'+ly+'" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">'+lab+"</text>";
+}
+document.getElementById("triangle").innerHTML = svg + "</svg>";
+document.getElementById("q4list").innerHTML = Q4.map((x,i)=>
+  '<div class="proc"><div class="from-to">'+x[0]+'</div>'+
+  '<button class="ver-btn" data-arrow="arr'+i+'" data-color="'+(x[2]==="heat"?"#dc2626":"#2563eb")+
+  '" onclick="toggleAns(this)">Ver</button>'+
+  '<div class="ans">'+x[1]+' · <span class="'+x[2]+'">'+x[3]+"</span></div></div>").join("");
+
+/* ---------- partes que cambian por modelo: Q6-Q9 ---------- */
+function graphSVG(q6){
+  const W=640,H=340,ml=64,mr=18,mt=18,mb=46;
+  const end = q6.teb + Math.max(15,(q6.teb-q6.tf)*0.18);
+  const ymin = Math.min(q6.start,q6.tf)-30, ymax = end+22;
+  const X = t => ml + (W-ml-mr)*t/10, Y = v => mt + (H-mt-mb)*(ymax-v)/(ymax-ymin);
+  const xs=[0,2,4,6,8,10], ys=[q6.start,q6.tf,q6.tf,q6.teb,q6.teb,end];
+  let s = '<svg viewBox="0 0 '+W+" "+H+'" width="100%" role="img" aria-label="Gráfica de calentamiento">';
+  s += '<line x1="'+ml+'" y1="'+mt+'" x2="'+ml+'" y2="'+(H-mb)+'" stroke="#64748b" stroke-width="1.5"/>';
+  s += '<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#64748b" stroke-width="1.5"/>';
+  for (const v of [q6.tf,q6.teb])
+    s += '<line x1="'+ml+'" y1="'+Y(v)+'" x2="'+(W-mr)+'" y2="'+Y(v)+'" stroke="#94a3b8" stroke-dasharray="5 4"/>';
+  for (let t=0;t<=10;t+=2)
+    s += '<text x="'+X(t)+'" y="'+(H-mb+22)+'" text-anchor="middle" font-size="14" fill="#475569">'+t+"</text>";
+  const ticks = [...new Set([Math.round(ymin/50)*50, q6.tf, q6.teb, Math.round(ymax/50)*50])].sort((a,b)=>a-b);
+  for (const v of ticks)
+    s += '<text x="'+(ml-8)+'" y="'+(Y(v)+5)+'" text-anchor="end" font-size="14" fill="#475569">'+fmt(v)+"</text>";
+  s += '<polyline points="'+xs.map((t,i)=>X(t)+","+Y(ys[i])).join(" ")+
+       '" fill="none" stroke="#1e3a8a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  const lab=[["A",1,(q6.start+q6.tf)/2],["B",3,q6.tf+ (ymax-ymin)*0.07],["C",5,(q6.tf+q6.teb)/2],
+             ["D",7,q6.teb+(ymax-ymin)*0.07],["E",9,(q6.teb+end)/2]];
+  for (const [t,x,v] of lab)
+    s += '<circle cx="'+X(x)+'" cy="'+Y(v)+'" r="15" fill="#fff" stroke="#1e3a8a" stroke-width="1.6"/>'+
+         '<text x="'+X(x)+'" y="'+(Y(v)+6)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">'+t+"</text>";
+  s += '<text x="'+((ml+W-mr)/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="15" fill="#334155">Tiempo (min)</text>';
+  s += '<text x="16" y="'+(H/2)+'" text-anchor="middle" font-size="15" fill="#334155" transform="rotate(-90 16 '+(H/2)+')">Temperatura (°C)</text>';
+  return s+"</svg>";
+}
+function calcCard(num, head, calc, sol, law){
+  return '<h2 class="q-head">'+num+'. '+head+' <span class="pts">(1 p + 0,25 p)</span></h2>'+
+    row("<b>a)</b> Cálculo", '<span class="calc">'+calc+'</span><br><span class="sol">'+sol+"</span>")+
+    row("<b>b)</b> Enunciado de la ley", law);
+}
+function renderModel(){
+  const m = DATA[model], q6=m.q6, q7=m.q7, q8=m.q8, q9=m.q9, a=m.ans;
+  document.getElementById("q6graph").innerHTML = graphSVG(q6);
+  document.getElementById("q6subs").innerHTML =
+    "<table><tr><th>Sustancia</th><th>\\(T_f\\ (^{\\circ}\\mathrm{C})\\)</th><th>\\(T_{eb}\\ (^{\\circ}\\mathrm{C})\\)</th></tr>"+
+    SUBS.map(s=>"<tr><td style='text-align:left'>"+s.name+"</td><td>"+s.tf+"</td><td>"+s.teb+"</td></tr>").join("")+"</table>";
+  const tramos = [["A","Sólido"],["B","Fusión: sólido + líquido"],["C","Líquido"],["D","Ebullición: líquido + gas"],["E","Gas"]];
+  document.getElementById("q6").innerHTML =
+    row("<b>a)</b> ¿Gráfica de calentamiento o de enfriamiento? ¿Por qué?",
+        "De <b>calentamiento</b>: la temperatura aumenta con el tiempo.")+
+    "<p><b>b)</b> Estado de cada tramo:</p>"+
+    '<div class="tramos">'+tramos.map(t=>'<div class="tramo"><b>'+t[0]+"</b><br>"+verBtn()+
+      '<div class="ans">'+t[1]+"</div></div>").join("")+"</div>"+
+    row("<b>c)</b> Temperatura de fusión, de ebullición y sustancia",
+        "\\(T_f = "+fmtTex(q6.tf)+"\\,^{\\circ}\\mathrm{C}\\) · \\(T_{eb} = "+fmtTex(q6.teb)+"\\,^{\\circ}\\mathrm{C}\\) · <b>"+q6.sust+"</b>");
+  const lugar = q7.ctx==="congelador" ? "un congelador" : "una nevera";
+  document.getElementById("q7").innerHTML = calcCard(7,
+    "Globo de "+q7.v1+" mL a "+q7.t1+" °C; se mete en "+lugar+" a "+q7.t2+" °C (P constante). ¿Volumen final?",
+    "\\(T_1 = "+q7.t1+" + 273 = "+K(q7.t1)+"\\ \\mathrm{K}\\) · \\(T_2 = "+q7.t2+" + 273 = "+K(q7.t2)+"\\ \\mathrm{K}\\)<br>"+
+    "\\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2} \\;\\Rightarrow\\; V_2 = \\dfrac{"+q7.v1+" \\cdot "+K(q7.t2)+"}{"+K(q7.t1)+"}\\)",
+    "\\(V_2 = "+fmtTex(a.q7)+"\\ \\mathrm{mL}\\)",
+    "<b>Ley de Charles:</b> para una determinada cantidad de gas, a presión constante, el volumen es directamente proporcional a su temperatura absoluta: \\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}\\).");
+  document.getElementById("q8").innerHTML = calcCard(8,
+    q8.v1+" L de gas a "+q8.p1+" atm (T constante); la presión sube a "+q8.p2+" mm Hg. ¿Volumen final?",
+    "\\(P_2 = \\dfrac{"+q8.p2+"}{760} = "+fmtTex(a.p2atm)+"\\ \\mathrm{atm}\\)<br>"+
+    "\\(P_1 \\cdot V_1 = P_2 \\cdot V_2 \\;\\Rightarrow\\; V_2 = \\dfrac{"+q8.p1+" \\cdot "+q8.v1+"}{"+fmtTex(a.p2atm)+"}\\)",
+    "\\(V_2 = "+fmtTex(a.q8)+"\\ \\mathrm{L}\\)",
+    "<b>Ley de Boyle-Mariotte:</b> para una determinada cantidad de gas, a temperatura constante, el volumen es inversamente proporcional a la presión: \\(P_1 \\cdot V_1 = P_2 \\cdot V_2\\).");
+  document.getElementById("q9").innerHTML = calcCard(9,
+    "Neumático a "+fmt(q9.p1)+" bar y "+q9.t1+" °C; tras el viaje, "+fmt(q9.p2)+" bar (V constante). ¿Temperatura final en °C?",
+    "\\(T_1 = "+q9.t1+" + 273 = "+K(q9.t1)+"\\ \\mathrm{K}\\)<br>"+
+    "\\(\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2} \\;\\Rightarrow\\; T_2 = \\dfrac{"+fmtTex(q9.p2)+" \\cdot "+K(q9.t1)+"}{"+fmtTex(q9.p1)+"} = "+fmtTex(a.t2k)+"\\ \\mathrm{K}\\)",
+    "\\(T_2 = "+fmtTex(a.t2k)+" - 273 = "+fmtTex(a.q9)+"\\,^{\\circ}\\mathrm{C}\\)",
+    "<b>Ley de Gay-Lussac:</b> para una determinada cantidad de gas, a volumen constante, la presión es directamente proporcional a su temperatura absoluta: \\(\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2}\\).");
+}
+renderModel();
+/* MathJax lo carga gs-core.js; al estar listo, renderiza también lo generado por JS */
+document.addEventListener('gs-ready', function(){
+  if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise();
+});
+</script>
+</body>
+</html>
