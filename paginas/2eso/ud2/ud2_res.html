@@ -314,19 +314,19 @@ function renderModel(){
   document.getElementById("q7").innerHTML = calcCard(7,
     "Globo de "+q7.v1+" mL a "+q7.t1+" °C; se mete en "+lugar+" a "+q7.t2+" °C (P constante). ¿Volumen final?",
     "\\(T_1 = "+q7.t1+" + 273 = "+K(q7.t1)+"\\ \\mathrm{K}\\) · \\(T_2 = "+q7.t2+" + 273 = "+K(q7.t2)+"\\ \\mathrm{K}\\)<br>"+
-    "\\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2} \\;\\Rightarrow\\; \\dfrac{"+q7.v1+" mL}{"+K(q7.t1)+" K} = \\dfrac{V_2}{"+K(q7.t2)+" K} \\;\\Rightarrow\\; V_2 = \\dfrac{"+q7.v1+" \\cdot "+K(q7.t2)+"}{"+K(q7.t1)+"}\\)",
+    "\\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2} \\;\\Rightarrow\\; \\dfrac{"+q7.v1+"~mL}{"+K(q7.t1)+"~K} = \\dfrac{V_2}{"+K(q7.t2)+"~K} \\;\\Rightarrow\\; V_2 = \\dfrac{"+q7.v1+" \\cdot "+K(q7.t2)+"}{"+K(q7.t1)+"}\\)",
     "\\(V_2 = "+fmtTex(a.q7)+"\\ \\mathrm{mL}\\)",
     "<b>Ley de Charles:</b> para una determinada cantidad de gas, a presión constante, el volumen es directamente proporcional a su temperatura absoluta: \\(\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}\\).");
   document.getElementById("q8").innerHTML = calcCard(8,
     q8.v1+" L de gas a "+q8.p1+" atm (T constante); la presión sube a "+q8.p2+" mm Hg. ¿Volumen final?",
-    "\\(P_2 = \\dfrac{"+q8.p2+"}{760} = "+fmtTex(a.p2atm)+"\\ \\mathrm{atm}\\)<br>"+
-    "\\(P_1 \\cdot V_1 = P_2 \\cdot V_2 \\;\\Rightarrow\\; V_2 = \\dfrac{"+q8.p1+" \\cdot "+q8.v1+"}{"+fmtTex(a.p2atm)+"}\\)",
+    "\\(P_2 = "+q8.p2+"\\ \\mathrm{mmHg} \\cdot \\dfrac{1\\ \\mathrm{atm}}{760\\ \\mathrm{mmHg}} = "+fmtTex(a.p2atm)+"\\ \\mathrm{atm}\\)<br>"+
+"\\(P_1 \\cdot V_1 = P_2 \\cdot V_2 \\;\\Rightarrow\\; "+q8.p1+"\\ \\mathrm{atm} \\cdot "+q8.v1+"\\ \\mathrm{L} = "+fmtTex(a.p2atm)+"\\ \\mathrm{atm} \\cdot V_2 \\;\\Rightarrow\\; V_2 = \\dfrac{"+q8.p1+" \\cdot "+q8.v1+"}{"+fmtTex(a.p2atm)+"}\\)"
     "\\(V_2 = "+fmtTex(a.q8)+"\\ \\mathrm{L}\\)",
     "<b>Ley de Boyle-Mariotte:</b> para una determinada cantidad de gas, a temperatura constante, el volumen es inversamente proporcional a la presión: \\(P_1 \\cdot V_1 = P_2 \\cdot V_2\\).");
   document.getElementById("q9").innerHTML = calcCard(9,
     "Neumático a "+fmt(q9.p1)+" bar y "+q9.t1+" °C; tras el viaje, "+fmt(q9.p2)+" bar (V constante). ¿Temperatura final en °C?",
     "\\(T_1 = "+q9.t1+" + 273 = "+K(q9.t1)+"\\ \\mathrm{K}\\)<br>"+
-    "\\(\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2} \\;\\Rightarrow\\; T_2 = \\dfrac{"+fmtTex(q9.p2)+" \\cdot "+K(q9.t1)+"}{"+fmtTex(q9.p1)+"} = "+fmtTex(a.t2k)+"\\ \\mathrm{K}\\)",
+    "\\(\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2} \\;\\Rightarrow\\; \\dfrac{"+fmtTex(q9.p1)+"\\mathrm{bar}}{"+K(q9.t1)+"\\mathrm{K}} = \\dfrac{"+fmtTex(q9.p2)+"\\mathrm{bar}}{T_2} \\;\\Rightarrow\\; T_2 = \\dfrac{"+fmtTex(q9.p2)+" \\cdot "+K(q9.t1)+"}{"+fmtTex(q9.p1)+"} = "+fmtTex(a.t2k)+"\\ \\mathrm{K}\\)"
     "\\(T_2 = "+fmtTex(a.t2k)+" - 273 = "+fmtTex(a.q9)+"\\,^{\\circ}\\mathrm{C}\\)",
     "<b>Ley de Gay-Lussac:</b> para una determinada cantidad de gas, a volumen constante, la presión es directamente proporcional a su temperatura absoluta: \\(\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2}\\).");
 }
